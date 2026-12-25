@@ -4,13 +4,14 @@
 
 <p><strong>One robot imagines a goal. Another, with a different mind, acts on it.</strong></p>
 
-<p><a href="https://github.com/hanshengzhu0001">hanszhu</a></p>
+<p><a href="https://github.com/hanshengzhu0001"><b>Hansheng Zhu</b></a><br>Artificial Intelligence, University of Pennsylvania</p>
 
 <p>
 <a href="https://jepa-dictionary.vercel.app"><img src="https://img.shields.io/badge/Project_Page-Live-198F7A?style=flat-square" alt="Live project page"></a>
 <a href="#reproduce"><img src="https://img.shields.io/badge/Code-Available-3B82B8?style=flat-square" alt="Code"></a>
 <a href="docs/decision-log.md"><img src="https://img.shields.io/badge/Lab_Log-Rules_before_results-7A5AF8?style=flat-square" alt="Decision log"></a>
 <img src="https://img.shields.io/badge/Paper-In_preparation-B31B1B?style=flat-square" alt="Paper in preparation">
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5D6778?style=flat-square" alt="MIT license"></a>
 <img src="https://img.shields.io/badge/Status-Interim-F59E0B?style=flat-square" alt="Interim results">
 </p>
 
@@ -205,12 +206,16 @@ BibTeX for more related work is in [`papers/references.bib`](papers/references.b
 
 We build on the [LeWorldModel code](https://github.com/lucas-maes/le-wm). The robot arm in the renders is the UR5e model from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie). The layout of this page is inspired by [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA).
 
+## License
+
+Code is released under the [MIT License](LICENSE). The pretrained encoders, the LeWorldModel code and the UR5e model keep their own licenses.
+
 ## Citation
 
 ```bibtex
 @misc{jepadictionary2026,
   title  = {A Learned Dictionary Between Separately Trained World Models},
-  author = {hanszhu},
+  author = {Hansheng Zhu},
   year   = {2026},
   note   = {Work in progress},
   url    = {https://github.com/hanshengzhu0001/jepa-dictionary}
