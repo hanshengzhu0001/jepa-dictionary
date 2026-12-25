@@ -1,0 +1,27 @@
+{
+ "ckpt": "none",
+ "weights": "none",
+ "version": "g0v2",
+ "known": "grid",
+ "spatial": true,
+ "read": {
+  "pusher": 0.9998287825480303,
+  "objects_sorted": 0.7440545465438232,
+  "object_map": 0.9948101913035169
+ },
+ "identity": {
+  "positions_only": [
+   0.17259055376052856,
+   0.2529159188270569
+  ],
+  "with_latent": [
+   0.9998311996459961,
+   0.9999232888221741
+  ],
+  "reader": "local 3x3 cells"
+ },
+ "gates": {
+  "G0a": true,
+  "G0b": true
+ }
+}

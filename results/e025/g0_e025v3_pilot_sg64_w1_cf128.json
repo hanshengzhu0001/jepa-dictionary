@@ -1,0 +1,44 @@
+{
+ "ckpt": "~/jepa_data/checkpoints/lewm_e025v3_pilot_sg64_w1_cf128",
+ "weights": "weights_epoch_3.pt",
+ "read": {
+  "pusher": 0.9446291622688037,
+  "objects_sorted": 0.1094068041028643,
+  "object_map": 0.11012736213639418
+ },
+ "identity": {
+  "positions_only": [
+   0.1626935601234436,
+   0.2672167718410492
+  ],
+  "with_latent": [
+   0.19315402209758759,
+   0.3068459630012512
+  ]
+ },
+ "forecast": {
+  "windows": 748,
+  "of_test": 810,
+  "object_map": {
+   "skill": 0.06723947578827894,
+   "shuffled_skill": -0.11822047926812629,
+   "true_vs_shuffled": 0.16585276204008415
+  },
+  "pusher": {
+   "skill": 0.8719331193462965,
+   "shuffled_skill": -0.6994644102410097,
+   "true_vs_shuffled": 0.9246427992949016
+  },
+  "latent": {
+   "skill": 0.6449217231176143,
+   "shuffled_skill": 0.16575119995448717,
+   "true_vs_shuffled": 0.5743736438541904
+  }
+ },
+ "gates": {
+  "G0a": false,
+  "G0b": false,
+  "G0c": false,
+  "G2": false
+ }
+}

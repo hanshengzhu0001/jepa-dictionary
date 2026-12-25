@@ -1,0 +1,13 @@
+{
+ "ckpt": "none",
+ "weights": "none",
+ "known": "grid",
+ "threshold": 0.2,
+ "F1_16px": 0.9998618954087896,
+ "recall_16px": 0.9999846531614487,
+ "precision_16px": 0.9997391677918253,
+ "median_err_px": 0.08148015290498734,
+ "gates": {
+  "now": true
+ }
+}

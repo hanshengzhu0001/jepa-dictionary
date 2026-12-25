@@ -1,0 +1,37 @@
+{
+ "weights": "random",
+ "latent": {
+  "pusher_xy": 0.013,
+  "objects_xy": 0.023,
+  "object_count": 0.905,
+  "colour_counts": 0.683,
+  "shape_counts": 0.073,
+  "zones_xy(order-dependent)": -0.05,
+  "object_map": 0.041,
+  "zone_map": -0.035
+ },
+ "pixels32": {
+  "pusher_xy": 0.35,
+  "objects_xy": 0.269,
+  "object_count": 0.839,
+  "colour_counts": 0.049,
+  "shape_counts": 0.011,
+  "zones_xy(order-dependent)": -0.172,
+  "object_map": 0.749,
+  "zone_map": -0.064
+ },
+ "between_scene_share": {
+  "pusher_xy": 0.368,
+  "objects_xy(slot order)": 0.973,
+  "latent": 0.919
+ },
+ "D1_window_motion_px": {
+  "frac_windows_any_object_moves>5px": 0.862,
+  "frac>20px": 0.723,
+  "median_max_move": 43.56
+ },
+ "D1_episode_object_displacement_px": {
+  "median": 66.2,
+  "p90": 112.9
+ }
+}

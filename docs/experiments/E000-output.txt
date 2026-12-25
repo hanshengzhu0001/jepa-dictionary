@@ -1,0 +1,13 @@
+rel. error of recovered Q (0 = perfect, ~1.4 = random); mean over 20 trials
+d_ctrl=16 d_unc=0 m=2 n= 2000 anchors= 8 | dyn_ctrl=0.004  anc_ctrl=0.976
+d_ctrl=16 d_unc=0 m=2 n= 2000 anchors=64 | dyn_ctrl=0.004  anc_ctrl=0.019
+d_ctrl=16 d_unc=0 m=2 n=20000 anchors= 8 | dyn_ctrl=0.001  anc_ctrl=0.999
+d_ctrl=16 d_unc=0 m=2 n=20000 anchors=64 | dyn_ctrl=0.001  anc_ctrl=0.019
+d_ctrl=16 d_unc=8 m=2 n= 2000 anchors= 8 | dyn_ctrl=0.220  anc_ctrl=1.152  dyn_unc=1.379  anc_unc=1.165
+d_ctrl=16 d_unc=8 m=2 n= 2000 anchors=64 | dyn_ctrl=0.205  anc_ctrl=0.024  dyn_unc=1.417  anc_unc=0.024
+d_ctrl=16 d_unc=8 m=2 n=20000 anchors= 8 | dyn_ctrl=0.002  anc_ctrl=1.139  dyn_unc=1.436  anc_unc=1.157
+d_ctrl=16 d_unc=8 m=2 n=20000 anchors=64 | dyn_ctrl=0.002  anc_ctrl=0.024  dyn_unc=1.433  anc_unc=0.024
+d_ctrl=32 d_unc=0 m=2 n= 2000 anchors= 8 | dyn_ctrl=0.008  anc_ctrl=1.225
+d_ctrl=32 d_unc=0 m=2 n= 2000 anchors=64 | dyn_ctrl=0.008  anc_ctrl=0.029
+d_ctrl=32 d_unc=0 m=2 n=20000 anchors= 8 | dyn_ctrl=0.002  anc_ctrl=1.233
+d_ctrl=32 d_unc=0 m=2 n=20000 anchors=64 | dyn_ctrl=0.003  anc_ctrl=0.030

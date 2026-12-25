@@ -1,0 +1,8 @@
+"""Image baseline across cameras (E027): the RECEIVER's encoder and PCA applied to the SENDER's full-quality picture. usage: FE_CAM=<sender camera> fe_see.py RECEIVER_DIR OUT_DIR
+Writes OUT_DIR/pca.npz (link), pool.npy (via fe_pool.py afterwards) and a sparse test.npy holding only the frames that fe_translate2.py / fe_msg.py use. OUT_DIR then acts as a 'sender' for fe_translate2.py."""
+import os, sys, numpy as np, torch, h5py; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True); enc = os.path.basename(R.rstrip("/")).split("_")[0]; from fe_msg import windows
+os.path.lexists(f"{O}/pca.npz") or os.symlink(f"{R}/pca.npz", f"{O}/pca.npz"); P = {k: torch.tensor(v).cuda() for k, v in np.load(f"{R}/pca.npz").items() if k != "var_kept"}; code = open(f"{HERE}/fe_encode.py").read(); lib = open(f"{HERE}/libero_encode.py").read(); sys.argv = ["x", enc, "/tmp"]; exec(lib[lib.index("import os"):lib.index("@torch.no_grad()")]); exec(code[code.index("@torch.no_grad()\ndef grid"):code.index("def run(")])
+q = np.sort(np.unique(windows()[:, :3])); Z = np.lib.format.open_memmap(f"{O}/test.npy", "w+", np.float16, (72000, 16384))
+with h5py.File(os.path.expanduser("~/jepa_data/datasets/e025v3/test_main.h5")) as h:
+    for i in range(0, len(q), 32): g_ = grid(np.stack([h["pixels"][j] for j in q[i:i + 32]])); Z[q[i:i + 32]] = ((torch.einsum("nchw,ck->nkhw", g_ - P["mu"][None, :, None, None], P["W"]) - P["m"][None, :, None, None]) / P["s"][None, :, None, None]).reshape(len(g_), -1).half().cpu().numpy()
+Z.flush(); print("SEE DONE", O, len(q), flush=True)

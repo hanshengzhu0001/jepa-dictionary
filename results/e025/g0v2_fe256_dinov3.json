@@ -1,0 +1,47 @@
+{
+ "ckpt": "~/jepa_data/fe/dinov3_c256",
+ "weights": "pred.pt",
+ "version": "g0v2",
+ "known": null,
+ "spatial": true,
+ "read": {
+  "pusher": 0.993505882411966,
+  "objects_sorted": 0.6474548756975801,
+  "object_map": 0.9733238295663745
+ },
+ "identity": {
+  "positions_only": [
+   0.17259055376052856,
+   0.2529159188270569
+  ],
+  "with_latent": [
+   0.9681400060653687,
+   0.9985113739967346
+  ],
+  "reader": "local 3x3 cells"
+ },
+ "forecast": {
+  "windows": 5046,
+  "object_map": {
+   "skill": 0.7504642170739071,
+   "shuffled_skill": 0.13526629514739252,
+   "true_vs_shuffled": 0.7114304883390363
+  },
+  "pusher": {
+   "skill": 0.9528082649354755,
+   "shuffled_skill": -0.8364544029717775,
+   "true_vs_shuffled": 0.9743028005551577
+  },
+  "objects_sorted": {
+   "skill": 0.20148282425262187,
+   "shuffled_skill": 0.0047122751840826815,
+   "true_vs_shuffled": 0.1977021761269414
+  }
+ },
+ "gates": {
+  "G0a": true,
+  "G0b": true,
+  "G0c": true,
+  "G2": true
+ }
+}

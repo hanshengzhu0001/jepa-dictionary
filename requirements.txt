@@ -1,0 +1,12 @@
+# versions used on the Jetson AGX Thor (Python 3.12); install PyTorch for your own platform first
+torch>=2.14
+numpy==2.5.4
+h5py==3.16.0
+hdf5plugin
+pymunk==7.4.0
+opencv-python-headless==5.1.0
+scipy
+scikit-learn
+timm
+matplotlib
+pillow

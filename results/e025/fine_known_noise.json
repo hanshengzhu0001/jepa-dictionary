@@ -1,0 +1,13 @@
+{
+ "ckpt": "none",
+ "weights": "none",
+ "known": "noise",
+ "threshold": 0.2,
+ "F1_16px": 0.057406319685211274,
+ "recall_16px": 0.16949048496009822,
+ "precision_16px": 0.0345550459002647,
+ "median_err_px": 28.56393527984619,
+ "gates": {
+  "now": false
+ }
+}

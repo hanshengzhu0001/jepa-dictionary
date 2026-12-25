@@ -1,0 +1,47 @@
+{
+ "ckpt": "~/jepa_data/fe/vjepa21_c256_D2",
+ "weights": "pred.pt",
+ "version": "g0v2",
+ "known": null,
+ "spatial": true,
+ "read": {
+  "pusher": 0.9948905021708497,
+  "objects_sorted": 0.6604634410866259,
+  "object_map": 0.9815017169865871
+ },
+ "identity": {
+  "positions_only": [
+   0.16528545320034027,
+   0.2595917880535126
+  ],
+  "with_latent": [
+   0.9956108331680298,
+   0.9985727667808533
+  ],
+  "reader": "local 3x3 cells"
+ },
+ "forecast": {
+  "windows": 5046,
+  "object_map": {
+   "skill": 0.8099670386038809,
+   "shuffled_skill": 0.1406374700634817,
+   "true_vs_shuffled": 0.7788675270608354
+  },
+  "pusher": {
+   "skill": 0.9609030316093945,
+   "shuffled_skill": -0.7968751213922551,
+   "true_vs_shuffled": 0.9782416886264681
+  },
+  "objects_sorted": {
+   "skill": 0.20361227793651282,
+   "shuffled_skill": 0.02640492480276646,
+   "true_vs_shuffled": 0.18201340336263228
+  }
+ },
+ "gates": {
+  "G0a": true,
+  "G0b": true,
+  "G0c": true,
+  "G2": true
+ }
+}

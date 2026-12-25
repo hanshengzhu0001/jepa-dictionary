@@ -1,0 +1,44 @@
+{
+ "ckpt": "~/jepa_data/checkpoints/golewm_pilot-e025v3",
+ "weights": "weights_epoch_3.pt",
+ "read": {
+  "pusher": 0.11787466936813062,
+  "objects_sorted": 0.21293209457057083,
+  "object_map": 0.24044571919800772
+ },
+ "identity": {
+  "positions_only": [
+   0.1626935601234436,
+   0.2672167718410492
+  ],
+  "with_latent": [
+   0.4012836217880249,
+   0.31835776567459106
+  ]
+ },
+ "forecast": {
+  "windows": 748,
+  "of_test": 810,
+  "object_map": {
+   "skill": 0.014341904406816486,
+   "shuffled_skill": -0.016404412952018887,
+   "true_vs_shuffled": 0.03025008251345196
+  },
+  "pusher": {
+   "skill": 0.06496153766652346,
+   "shuffled_skill": -0.0027580928509634006,
+   "true_vs_shuffled": 0.06753336722015557
+  },
+  "latent": {
+   "skill": 0.15846047219290882,
+   "shuffled_skill": -0.4965519904872109,
+   "true_vs_shuffled": 0.4376810607607937
+  }
+ },
+ "gates": {
+  "G0a": false,
+  "G0b": false,
+  "G0c": false,
+  "G2": false
+ }
+}

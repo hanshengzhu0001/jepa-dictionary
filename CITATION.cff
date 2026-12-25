@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Work in progress. Please cite this repository until a paper is available."
+title: "A Learned Dictionary Between Separately Trained World Models"
+authors:
+  - name: "hanszhu"
+date-released: "2026-12-25"
+version: "0.1.0"
+repository-code: "https://github.com/hanshengzhu0001/jepa-dictionary"

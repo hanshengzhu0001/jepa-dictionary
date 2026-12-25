@@ -1,0 +1,36 @@
+{
+ "weights": "weights_epoch_1.pt",
+ "K": 8,
+ "orientation": "u,v",
+ "slot_mass_sorted_mean": [
+  0.921999990940094,
+  0.02199999988079071,
+  0.014999999664723873,
+  0.010999999940395355,
+  0.008999999612569809,
+  0.00800000037997961,
+  0.007000000216066837,
+  0.004999999888241291
+ ],
+ "raw_pusher": {
+  "R2": 0.604,
+  "median_err_px": 89.2,
+  "found<=40px": 0.183
+ },
+ "raw_objects": {
+  "R2": 0.57,
+  "median_err_px": 113.0,
+  "found<=40px": 0.144
+ },
+ "affine_pusher": {
+  "R2": 0.687,
+  "median_err_px": 74.0,
+  "found<=40px": 0.229
+ },
+ "affine_objects": {
+  "R2": 0.639,
+  "median_err_px": 94.7,
+  "found<=40px": 0.163
+ },
+ "objects_sharing_nearest_slot": 0.297
+}

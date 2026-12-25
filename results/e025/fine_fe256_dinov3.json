@@ -1,0 +1,33 @@
+{
+ "ckpt": "~/jepa_data/fe/dinov3_c256",
+ "weights": "pred.pt",
+ "known": null,
+ "threshold": 0.2,
+ "F1_16px": 0.9997621039222157,
+ "recall_16px": 0.9996777163904236,
+ "precision_16px": 0.9998465057023131,
+ "median_err_px": 1.1606855392456055,
+ "forecast": {
+  "moving_objects": 8119,
+  "skill": 0.7140176462394796,
+  "ceiling_skill": 0.9967621990274389,
+  "true_vs_shuffled": 0.6879722321817927,
+  "within_16px": {
+   "nothing_moves": 0.19608326148540461,
+   "forecast": 0.5855400911442296,
+   "shuffled": 0.22749107032885824,
+   "ceiling_real_future": 0.9990146569774603
+  },
+  "median_px": {
+   "nothing_moves": 42.66258239746094,
+   "forecast": 13.02869701385498,
+   "shuffled": 37.96533203125,
+   "ceiling_real_future": 1.4023059606552124
+  }
+ },
+ "gates": {
+  "now": true,
+  "skill": true,
+  "actions": true
+ }
+}

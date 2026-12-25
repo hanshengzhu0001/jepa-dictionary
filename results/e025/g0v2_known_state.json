@@ -1,0 +1,27 @@
+{
+ "ckpt": "none",
+ "weights": "none",
+ "version": "g0v2",
+ "known": "state",
+ "spatial": false,
+ "read": {
+  "pusher": 0.9999539680097164,
+  "objects_sorted": 0.6223601577066138,
+  "object_map": 0.9825389823767166
+ },
+ "identity": {
+  "positions_only": [
+   0.17259055376052856,
+   0.2529159188270569
+  ],
+  "with_latent": [
+   0.637968122959137,
+   0.838796854019165
+  ],
+  "reader": "whole latent"
+ },
+ "gates": {
+  "G0a": false,
+  "G0b": false
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "ckpt": "~/jepa_data/fe/vjepa21_c256_D2",
+ "weights": "pred.pt",
+ "known": null,
+ "threshold": 0.2,
+ "F1_16px": 0.999961632020381,
+ "recall_16px": 0.999938612645795,
+ "precision_16px": 0.9999846524548398,
+ "median_err_px": 0.8140435814857483,
+ "forecast": {
+  "moving_objects": 8119,
+  "skill": 0.8163635693973094,
+  "ceiling_skill": 0.9990067046826834,
+  "true_vs_shuffled": 0.7991279205064468,
+  "within_16px": {
+   "nothing_moves": 0.19522108634068236,
+   "forecast": 0.7020569035595516,
+   "shuffled": 0.23118610666338218,
+   "ceiling_real_future": 1.0
+  },
+  "median_px": {
+   "nothing_moves": 42.618507385253906,
+   "forecast": 9.891746520996094,
+   "shuffled": 37.61695098876953,
+   "ceiling_real_future": 0.9620444178581238
+  }
+ },
+ "gates": {
+  "now": true,
+  "skill": true,
+  "actions": true
+ }
+}

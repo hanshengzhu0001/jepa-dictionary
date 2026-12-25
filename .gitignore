@@ -1,0 +1,22 @@
+# large or third-party
+papers/pdf/
+third_party/
+results/**/*.npz
+results/**/*.log
+*.pt
+*.npy
+# working notes, kept local
+docs/journal/
+docs/status/
+docs/*.docx
+docs/intro.md
+docs/intro_figures/
+docs/innovations.md
+docs/literature-review.md
+docs/research-plan.md
+papers/INDEX.md
+# system
+.DS_Store
+__pycache__/
+*.npz
+.vercel
