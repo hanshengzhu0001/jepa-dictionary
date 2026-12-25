@@ -96,13 +96,14 @@ The receiver starts from a different place, so copying the sender's actions fail
 | Receiver's own view of the goal | 45% | 61% |
 | **Our dictionary, real goal** | 35% | 65% |
 | **Our dictionary, imagined goal** | 37% | 47% |
-| Linear map on the whole latent | 20% | running |
+| Linear map on the whole latent | 20% | 24% |
 | Linear map, patch by patch | 12% | 19% |
 | Copied actions / no message | 5% / 1% | 5% / 3% |
 | *Usefulness (95% interval)* | 82 (59–111) | 76 (59–96) |
 | *Listening (95% interval)* | 76 (53–105) | 69 (51–90) |
 
 - **The message carries the goal.** Sent a different goal, the receiver goes for that one and reaches the original in at most 1% of tasks.
+- **About twice the success of a linear map.** With the same 3,600 moments, our imagined-goal message beats the whole-latent linear map by 17 points (95% interval 7–27) and 23 points (14–32).
 - **Where the loss is.** From DINOv3 to V-JEPA 2.1, a translated *real* goal works as well as the receiver's own. The loss comes from the sender's imagination.
 - **Pictures win here.** Given the sender's pictures and plan, the receiver imagines the goal itself, and does it better.
 

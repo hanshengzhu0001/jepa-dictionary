@@ -459,3 +459,6 @@ Raw = pusher / F1 at 16 px / colour / shape / forecast skill. Scores by the rule
 - Imagined message minus pictures + plan: -22 (-33, -11): pictures win. Real minus imagined message: +18 (7, 29): here the loss is in D's imagination, not in the translation.
 - V -> D, whole-latent linear map: 20% (13, 28); our message minus it +17 points (7, 27). D -> V whole-latent linear still running; the claim needs both directions.
 - Overall by the fixed rules: Usefulness 82 and 76, Listening 76 and 69: robot step 2 is not passed in both directions.
+
+## 2026-12-25 08:24 — Whole-latent linear baseline finished in both directions
+- D -> V: whole-latent linear 24% (16, 33). Our imagined message minus it: +23 points (14, 32). V -> D: +17 (7, 27). Both intervals above 0: by the rule of 07:47, the nonlinear dictionary helps control beyond an INTACT-type linear map at 3,600 matched moments. This is our own version of such a map on our latents, not INTACT's system.
