@@ -127,6 +127,22 @@ Two separately trained LeWorldModel [2] agents on PushT. The dictionary is found
 
 ## Method
 
+### The whole loop
+
+<div align="center"><img src="assets/flow.png" width="96%" alt="The sender encodes the present pictures and forecasts each candidate plan with its predictor from before and after its experience. The dictionary translates both forecasts, and the 8 of 64 places that differ most are sent. The receiver puts them into its own forecast, compares the result with its private goal, acts and looks again."></div>
+
+No step turns a latent back into a picture, and no network outputs actions directly. The receiver tries many candidate plans in imagination and keeps the one whose forecast lies nearest its goal.
+
+*This is the design under test. The short message has been tested for forecasting only, not yet on the robot. The robot results above send a full latent goal instead.*
+
+### What each comparison sends
+
+<div align="center"><img src="assets/compare.png" width="92%" alt="Four set-ups: the receiver alone; a sender with the same encoder, whose forecast needs no dictionary; a rival that draws its forecast as a small picture; and our short translated latent."></div>
+
+Set-up 3 is the strictest rival: the drawing carries the same forecast, so it shows whether the latent form itself matters. That test is running.
+
+### Components
+
 | Part | What we use |
 |---|---|
 | **Encoders** | Frozen DINOv3 ViT-L [4], 256 px, and V-JEPA 2.1 ViT-L [5], 384 px |
@@ -155,6 +171,7 @@ Two separately trained LeWorldModel [2] agents on PushT. The dictionary is found
 git clone https://github.com/hanshengzhu0001/jepa-dictionary && cd jepa-dictionary
 pip install -r requirements.txt        # install PyTorch for your platform first
 python scripts/make_readme_figures.py  # redraws the two charts from results/
+python scripts/make_flow_figures.py    # redraws the two method diagrams
 ```
 
 The full pipeline ran on a Jetson AGX Thor (128 GB). It expects data under `~/jepa_data` and this repository's `experiments/` and `repro/` under `~/projects/jepa`. Datasets, latents and weights are not included yet.
