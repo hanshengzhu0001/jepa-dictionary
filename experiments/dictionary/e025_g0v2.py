@@ -18,8 +18,13 @@ NE = int(os.environ.get("E025_READER_EPS", 4000))   # readers are fit on D1 scen
 TRF = os.environ.get("E025_TRAIN", "D1")   # the training file of this model: readers and action scaling come from the same file (D2 for the different-data model)
 with h5py.File(f"{DS}/{TRF}.h5") as f:
     A1 = f["action"][:]; o1, l1 = f["ep_offset"][:NE], f["ep_len"][:NE]; idx1 = np.concatenate([o_ + np.arange(0, l_ - 4, 5) for o_, l_ in zip(o1, l1)]); S1 = f["state"][:][idx1]; ep1 = f["episode_idx"][:][idx1]; n1 = len(idx1)
+import arm_ctrl as AC
+if AC.ON:   # receiver with different controls (E029)
+    with h5py.File(f"{DS}/{TRF}.h5") as f: p_ = f["state"][:, :2]
+    k_ = ~np.isnan(A1).any(1); A1 = A1.astype(np.float64); A1[k_] = AC.to_u(p_[k_], A1[k_])
 ok = ~np.isnan(A1).any(1); amu, asd = A1[ok].mean(0), A1[ok].std(0)
 f = h5py.File(f"{DS}/test_main.h5"); S, act, ep, off, ln = f["state"][:], f["action"][:], f["episode_idx"][:], f["ep_offset"][:], f["ep_len"][:]
+act = np.where(np.isnan(act).any(1)[:, None], np.nan, AC.to_u(S[:, :2], np.nan_to_num(act))) if AC.ON else act
 act = np.nan_to_num((act - amu) / asd).astype(np.float32); nT = len(S); S = np.concatenate([S1, S]); N = len(S)   # rows 0..n1-1 = D1 (reader fitting), n1.. = test_main
 P, O = S[:, :2], S[:, 2:38].reshape(-1, 6, 6); Zn = S[:, 38:].reshape(-1, 2, 3); pres = O[..., 0] > 0; nrm = lambda v: v / 256 - 1
 from fe_view import CAM, to_cam, to_table   # FE_CAM=tilt: every position is expressed in the model's own camera (512 frame); distances in e025_finepos / fe_msg are measured back on the table

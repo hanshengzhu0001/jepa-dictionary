@@ -5,6 +5,7 @@ SHAPES = ("disc", "square", "triangle", "plus"); COLOURS = ("red", "green", "blu
 RGB = np.array([(214, 39, 40), (44, 150, 44), (31, 100, 200), (235, 200, 30), (140, 70, 180), (250, 125, 20)]); HELD = {(0, 2), (2, 1), (3, 3), (5, 0)}   # (colour, shape) pairs never in the main data
 import os; V = os.environ.get("MW_VERSION", "1")   # 1 = E024 world (unchanged); 2 = E025 tuned world (bigger bodies, contact-heavy policy); 3 = v2 with pieces about 2x larger
 SZ, OUT_PX, ZR, NMAX = 512, 224, 38, 6; RO, RP = (15, 14) if V == "1" else (45, 30) if V in ("3", "4") else (int(os.environ.get("MW_RO", 22)), int(os.environ.get("MW_RP", 18)))   # v3 (2026-12-22 evening): pieces about 2x larger, so each covers several 14 px patches
+SLIP = os.environ.get("MW_SLIP") == "1"   # E032: red, blue and purple pieces glide on after a push; nothing in a still picture shows it
 SPEED = 100 if V == "1" else float(os.environ.get("MW_SPEED", 150)); LEFT = (8, 30) if V == "1" else tuple(int(x) for x in os.environ.get("MW_LEFT", "20,50").split(","))
 MOVES = ["push", "push", "push", "orbit", "wander", "graze"] if V == "1" else os.environ.get("MW_MOVES", "push,push,push,graze").split(",")
 def polys(s):
@@ -26,7 +27,7 @@ class World:
         P = s._place(n + 1, 2 * RO + 14, 45, [])
         s.pusher = s._body(P[0], 5); s.sp.add(s.pusher, s._sh(pymunk.Circle(s.pusher, RP))); s.obj = []
         for i in range(n):
-            b = s._body(P[i + 1], 8); b.angle = g.uniform(0, 2 * np.pi); b.velocity_func = lambda bd, gr, d, dt: pymunk.Body.update_velocity(bd, gr, .85 * d, dt); s.obj.append(b)
+            b = s._body(P[i + 1], 8); b.angle = g.uniform(0, 2 * np.pi); b.velocity_func = lambda bd, gr, d, dt, k=.99 if SLIP and int(s.col[i]) in (0, 2, 4) else .85: pymunk.Body.update_velocity(bd, gr, k * d, dt); s.obj.append(b)
             s.sp.add(b, *[s._sh(q) for q in ([pymunk.Circle(b, RO)] if s.shp[i] == 0 else [pymunk.Poly(b, v) for v in polys(s.shp[i])])])
         s._new_move()
     def _plant(s, n):

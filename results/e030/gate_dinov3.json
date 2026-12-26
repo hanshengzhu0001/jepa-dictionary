@@ -1,0 +1,1 @@
+{"own": {"open": 0.8476492756092939, "motion": 0.8987513780593872, "words": 0.1742142262373017, "future": 0.3939654231071472, "shuffled": 0.24941247701644897, "latent_error": 0.0}, "constant": {"open": 0.5, "motion": 0.0, "words": 0.0831187441945076}, "gates": {"open": false, "motion": true, "words": true, "future": true, "shuffled": false}, "n": 1398}

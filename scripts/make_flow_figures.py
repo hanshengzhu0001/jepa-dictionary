@@ -1,5 +1,5 @@
-"""Draws assets/flow.png (the whole method) and assets/compare.png (what is sent in each comparison)."""
-import os
+"""Draws assets/flow.png (the whole method), assets/today.png (today's solutions against ours, scores read from results/) and assets/compare.png (what is sent in each comparison)."""
+import json, os
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
@@ -63,4 +63,24 @@ def compare():
         box(ax, 124, yb, 23, h, "D chooses", "compares with its\nprivate goal", R)
     f.savefig(f"{OUT}/compare.png", dpi=170, facecolor="white"); plt.close(f)
 
-flow(); compare()
+def today():
+    J = [json.load(open(os.path.join(OUT, "..", "results", "e041", f"{n}.json"))) for n in ("vjepa21_to_dinov3", "dinov3_to_vjepa21")]; sc = lambda k: [f"{100 * j['all moving'][k]:.0f}" for j in J]
+    f, ax = canvas(16, 9.4, 160, 94); ax.set_ylim(-1, 93); X = [101, 113, 129, 147]
+    for x, t in zip(X, ("DINOv3\nscore", "V-JEPA 2.1\nscore", "Data sent", "Receiver\npractice")): lab(ax, x, 89, t, INK, fontsize=12, weight="bold")
+    lab(ax, 3, 89, "How the lesson travels", INK, ha="left", fontsize=12, weight="bold")
+    rows = [("Send pictures", "pictures_plan", ["about 4 KB", "per message"], "none", N, [("Sender", "camera"), ("Receiver", "guesses what happens")], "pictures of now"),
+            ("Data centre", "been_there", ["about 180 MB", "once"], "4,000 scenes", N, [("Robots", "upload experience"), ("Data centre", "retrains the receiver's AI"), ("Receiver", "runs the new version")], ""),
+            ("Our full forecast", "full", ["32.8 KB", "per message"], "none", S, [("Sender", "forecasts"), ("Dictionary", "translates"), ("Receiver", "uses the forecast")], ""),
+            ("Our short message", "short", ["0.3 to 0.4 KB", "per message"], "none", S, [("Sender", "forecasts"), ("Dictionary", "translates"), ("Receiver", "merges 8 of 64 places")], "")]
+    for k, (t, key, d, pr, c, bx, arrow) in enumerate(rows):
+        y = 65 - 21 * k; hot = k == 3
+        ax.add_patch(Rectangle((1, y - 2), 158, 19.5, fc="#E2F3EF" if hot else "white", ec="#D5DAE1", lw=1, zorder=0)); lab(ax, 3, y + 14.4, t, INK, ha="left", fontsize=13, weight="bold")
+        w = 25; xs = [3, 34, 65] if len(bx) == 3 else [3, 65]
+        for x, (a, b) in zip(xs, bx): box(ax, x, y, w, 10, a, b, (("white", c[1]) if hot else c))
+        for a, b in zip(xs, xs[1:]): go(ax, (a + w, y + 5), (b, y + 5), c=c[1], lw=2.2)
+        if arrow: lab(ax, 46.5, y + 7.5, arrow)
+        for x, v in zip(X, sc(key)): lab(ax, x, y + 7.5, v, INK, fontsize=22, weight="bold")
+        lab(ax, X[2], y + 7.5, "\n".join(d), INK, fontsize=12, weight="bold" if hot else "normal"); lab(ax, X[3], y + 7.5, pr, INK, fontsize=12)
+    f.savefig(f"{OUT}/today.png", dpi=170, facecolor="white"); plt.close(f)
+
+flow(); today(); compare()

@@ -1,0 +1,74 @@
+{
+ "all moving": {
+  "nothing_moves": 0.0,
+  "message": 0.7830498896089271,
+  "rival_pictures_plan": 0.45625231179480785,
+  "message_unknowing_sender": 0.5096357826284033,
+  "receiver_been_there": 0.6742815752406279,
+  "real_future": 0.9972609989724389,
+  "message_real_future": 0.9918889318603857,
+  "message-rival_pictures_plan": [
+   0.3267975778141192,
+   0.3005147718102871,
+   0.35150826743009506
+  ],
+  "message-message_unknowing_sender": [
+   0.2734141069805238,
+   0.2465142216278007,
+   0.29859304350334537
+  ],
+  "receiver_been_there-message": [
+   -0.10876831436829915,
+   -0.12925910703205173,
+   -0.08710731144177376
+  ]
+ },
+ "gliding colours": {
+  "nothing_moves": 0.0,
+  "message": 0.754793509016769,
+  "rival_pictures_plan": 0.2896901919438535,
+  "message_unknowing_sender": 0.3196792440366425,
+  "receiver_been_there": 0.6355760807427808,
+  "real_future": 0.9985094897754183,
+  "message_real_future": 0.9946206239414113,
+  "message-rival_pictures_plan": [
+   0.4651033170729155,
+   0.4316342193843177,
+   0.49679804257634036
+  ],
+  "message-message_unknowing_sender": [
+   0.4351142649801265,
+   0.3997629269202538,
+   0.46959617082542304
+  ],
+  "receiver_been_there-message": [
+   -0.11921742827398818,
+   -0.14762784040531873,
+   -0.090313836498772
+  ]
+ },
+ "other colours": {
+  "nothing_moves": 0.0,
+  "message": 0.818283309085123,
+  "rival_pictures_plan": 0.6639417934116365,
+  "message_unknowing_sender": 0.7464962108287224,
+  "receiver_been_there": 0.7225441939871606,
+  "real_future": 0.9957042319962129,
+  "message_real_future": 0.988482732943413,
+  "message-rival_pictures_plan": [
+   0.15434151567348653,
+   0.12579835410657708,
+   0.18288674349137976
+  ],
+  "message-message_unknowing_sender": [
+   0.07178709825640062,
+   0.04906446259272002,
+   0.09575311733437143
+  ],
+  "receiver_been_there-message": [
+   -0.0957391150979624,
+   -0.12313845921511997,
+   -0.06732981511555794
+  ]
+ }
+}

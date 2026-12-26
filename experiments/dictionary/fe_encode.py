@@ -7,7 +7,7 @@ import torch.nn.functional as F
 enc, out = sys.argv[1:3]; NE = int(sys.argv[3]) if len(sys.argv) > 3 else 4000; CH = int(sys.argv[4]) if len(sys.argv) > 4 else 64; os.makedirs(out, exist_ok=True)
 code = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "libero_encode.py")).read(); a = code.index("import os"); b = code.index("@torch.no_grad()")
 sys.argv = ["x", enc, "/tmp"]; OUT = out; exec(code[a:b]); out = OUT   # the borrowed code re-reads sys.argv into enc, out               # same encoder loading, input size and normalisation as E021/E024
-DS = os.path.expanduser("~/jepa_data/datasets/e025v3"); C = CH
+DS = os.path.expanduser("~/jepa_data/datasets/" + os.environ.get("E025_DS", "e025v3")); C = CH
 
 @torch.no_grad()
 def grid(px):   # uint8 (n, 224, 224, 3) -> (n, 1024, 8, 8) float32

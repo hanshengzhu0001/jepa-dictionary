@@ -1,0 +1,11 @@
+"""Scores the drawn forecast against the short latent message on the same 600 fresh scenes. usage: E025_FE=1 E025_DS=e041 draw_score.py SENDER_BASE RECEIVER_BASE CONFIRM.pt DRAW_DIR OUT.json"""
+import os, sys; CP, DD, OUT_ = sys.argv[3:6]; sys.argv = sys.argv[:4]; s0 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "many_know.py")).read(); exec(s0[:s0.index("G_ = dict(")]); W = windows(); n = len(W); rows = W + n1; now, fut = rows[:, 2], rows[:, 7]
+C = {k: v.cuda().float() for k, v in torch.load(CP, weights_only=True).items()}; ix = (C["full"] - C["unknowing"]).view(n, -1, 64).pow(2).sum(1).topk(8, 1).indices
+def places(z): j = ix[:, None].expand(-1, z.shape[1] // 64, -1); return C["pictures_plan"].view(n, -1, 64).clone().scatter_(2, j, torch.gather(z.view(n, -1, 64), 2, j)).view(n, -1)
+for nm in ("drawn", "drawn_raw"): z = torch.from_numpy(np.load(f"{DD}/{nm}.npy")).cuda().float(); C[nm] = z; C[nm + "_8places"] = places(z)
+mv = (np.linalg.norm(to_table(O[fut][:, :, 1:3]) - to_table(O[now][:, :, 1:3]), axis=-1) > 5) & pres[now] & pres[fut]; gl = mv & np.isin(O[now][:, :, 5], (0, 2, 4)); sc = np.nonzero(mv)[0] // 2; E = {k: np.minimum(match(detect(net, z, thr), fut)[mv], 64) ** 2 for k, z in C.items()}; g = gl[mv]
+rng = np.random.default_rng(0); S_ = np.unique(sc); at = [np.nonzero(sc == x)[0] for x in S_]; BS = [np.concatenate([at[k] for k in rng.integers(0, len(S_), len(S_))]) for _ in range(2000)]; J = dict(bytes=float(np.load(f"{DD}/bytes.npy").mean()))
+for nm, k in (("all moving", np.ones(len(sc), bool)), ("gliding colours", g)):
+    sk = lambda c, j: 1 - (E[c][j] * k[j]).sum() / (E["nothing_moves"][j] * k[j]).sum(); al = np.arange(len(sc)); J[nm] = {c: float(sk(c, al)) for c in E}; print(f"DRAWN {nm}:", {c: round(x, 3) for c, x in J[nm].items()}, flush=True)
+    for x, y in (("short", "drawn_8places"), ("short", "drawn"), ("full", "drawn_raw"), ("drawn", "pictures_plan")): d = [sk(x, j) - sk(y, j) for j in BS]; J[nm][f"{x}-{y}"] = [float(sk(x, al) - sk(y, al)), *map(float, np.quantile(d, [.025, .975]))]; print(f"DRAWN {nm}: {x} minus {y}: {J[nm][f'{x}-{y}'][0]:+.3f} ({J[nm][f'{x}-{y}'][1]:+.3f}, {J[nm][f'{x}-{y}'][2]:+.3f})", flush=True)
+json.dump(J, open(OUT_, "w"), indent=1); print("SCORE DONE")

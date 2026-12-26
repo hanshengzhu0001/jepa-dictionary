@@ -6,7 +6,7 @@ many_robot.py run TASKS.npz FE_DIR OUT.json COND[,COND..]   : plan with the worl
    own (receiver's own latent of goal 1), wrong (its own latent of goal 2, scored on both goals), none (average latent), replay (recorded actions of goal 1, no model), random, or NAME=file.npy (N x 16384 translated messages).
 Success = within BUD (default 50) steps, at any step, EVERY piece is within 20 px of its place in the goal. The pusher is not scored. The robot never sees the goal picture, only the message."""
 import os, sys, json, time; os.environ["MW_VERSION"] = "3"; import numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from many_world import World
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from many_world import World; import arm_ctrl as AC; mv = lambda w, u: w.step(AC.to_a(np.array(w.pusher.position), np.asarray(u)) if AC.ON else u)   # CTRL=arm: plans are joint commands (E029)
 HERE = os.path.dirname(os.path.abspath(__file__)); T0, GO, BUD, FS, H = 30, 25, int(os.environ.get("BUD", 50)), 5, int(os.environ.get("HZ", 5)); t00 = time.time(); say = lambda *a: print(f"[{time.time() - t00:5.0f}s]", *a, flush=True)
 def start(seed, frames=False):   # deterministic replay of the scene up to step T0
     w = World(seed); F, A = [], []
@@ -63,19 +63,19 @@ NS, NI, NK, RE = int(os.environ.get("NS", 256)), int(os.environ.get("NI", 6)), i
 def cem(cost, E, g, warm):   # plans = H blocks, one held 2-D action per block; cost((E, NS, H, 2)) -> (E, NS)
     mu, sd = (np.zeros((E, H, 2)), np.full((E, H, 2), .7)) if warm is None else (np.concatenate([warm[:, RE:], np.zeros((E, RE, 2))], 1), np.full((E, H, 2), .7))
     for _ in range(NI):
-        a = np.clip(mu[:, None] + sd[:, None] * g.standard_normal((E, NS, H, 2)), -1, 1); a[:, 0] = np.clip(mu, -1, 1); c = cost(a); k = np.argsort(c, 1)[:, :NK]; e = np.take_along_axis(a, k[..., None, None], 1); mu, sd = e.mean(1), e.std(1) + .05
+        a = np.clip(mu[:, None] + sd[:, None] * g.standard_normal((E, NS, H, 2)), -1, 1); a[:, 0] = np.clip(mu, -1, 1); a = AC.inside(a) if AC.ON else a; c = cost(a); k = np.argsort(c, 1)[:, :NK]; e = np.take_along_axis(a, k[..., None, None], 1); mu, sd = e.mean(1), e.std(1) + .05
     return np.take_along_axis(a, c.argmin(1)[:, None, None, None], 1)[:, 0]
 def one_oracle(q):
     seed, goal, pp = q; w = (start(seed) if pp is None else start_at(seed, pp))[0]; g = np.random.default_rng(seed); (go, pr), best, warm = objs(goal), 1e9, None; fin = None
     def cost(a):
         s, c = snap(w), np.zeros(a.shape[1])
         for n, pl in enumerate(a[0]):
-            for u in np.repeat(pl, FS, 0): w.step(u)
+            for u in np.repeat(pl, FS, 0): mv(w, u)
             x = w.state(); c[n] = ((objs(x)[0] - go)[pr] ** 2).sum() + .1 * ((x[:2] - goal[:2]) ** 2).sum(); back(w, s)
         return c[None]
     for b in range(0, BUD // FS, RE):
         warm = cem(cost, 1, g, warm)
-        for u in np.repeat(warm[0, :RE], FS, 0): w.step(u); best = min(best, far(w.state(), goal))
+        for u in np.repeat(warm[0, :RE], FS, 0): mv(w, u); best = min(best, far(w.state(), goal))
     return best
 def summary(b): b = np.asarray(b); return f"success {100 * (b < 20).mean():.0f}% (median best distance of the worst piece {np.median(b):.0f} px)"
 if __name__ == "__main__":
@@ -92,6 +92,7 @@ if __name__ == "__main__" and mode == "run":
     ck = torch.load(f"{FE}/{os.environ.get('WEIGHTS', 'pred.pt')}", map_location="cpu", weights_only=True); wm = FEPredictor(c=ck["c"]).cuda().eval(); wm.load_state_dict(ck["state_dict"]); norm = lambda a: ((a - amu) / asd).astype(np.float32)
     hist0 = encode(K["hist"].reshape(-1, 224, 224, 3)).view(N, 3, -1); own = encode(K["gpx"].reshape(-1, 224, 224, 3)).view(N, 2, -1); mean = torch.tensor(np.load(f"{FE}/d1.npy", mmap_mode="r")[::200].astype(np.float32).mean(0)).cuda()
     say("start and goals encoded; goal-to-start distance", float(((own[:, 0] - hist0[:, 2]) ** 2).mean()), "goal-to-average", float(((own[:, 0] - mean) ** 2).mean()))
+    GWS = dict(q.split('=') for q in os.environ['GW'].split(',')) if os.environ.get('GW') else {}; GW = 1.   # E035: GW=cond=file.npy,.. : trust per number of the goal latent (mean 1); other conditions unweighted
     def cost_fn(hz, ha, goal):   # hz (E,3,D), ha (E,2,10) normalised blocks of the two older frames
         def cost(a):
             E, n = a.shape[:2]; blk = torch.tensor(norm(np.repeat(a[..., None, :], FS, 3)).reshape(E, n, H, 10)).cuda(); out = []
@@ -99,13 +100,15 @@ if __name__ == "__main__" and mode == "run":
                 k = min(8, E - e); z = hz[e:e + k, None].expand(-1, n, -1, -1).flatten(0, 1); act = wm.action_encoder(torch.cat([ha[e:e + k, None].expand(-1, n, -1, -1), blk[e:e + k]], 2).flatten(0, 1))
                 with torch.autocast("cuda", torch.bfloat16):
                     for q in range(H): z = torch.cat([z, wm.predict(z, act[:, q:q + 3])[:, -1:].to(z.dtype)], 1)[:, -3:]
-                out.append(((z[:, -1].float().view(k, n, -1) - goal[e:e + k, None]) ** 2).mean(2))
+                out.append((((z[:, -1].float().view(k, n, -1) - goal[e:e + k, None]) ** 2) * GW).mean(2))
             return torch.cat(out).cpu().numpy()
         return cost
+    assert not AC.ON or (np.abs(K["hact"]).max() == 0 and FE.rstrip("/").endswith("_arm")), "arm controls need a still start and an arm model"
     R = json.load(open(OUT)) if os.path.exists(OUT) else {}
     for c in CONDS:
         name, path = (c.split("=") + [None])[:2]
         if name in R: continue
+        GW = torch.tensor(np.load(GWS[name]).astype(np.float32)).cuda() if name in GWS else 1.
         t = time.time(); goal = torch.tensor(np.load(path).astype(np.float32)).cuda()[:N] if path else {"own": own[:, 0], "wrong": own[:, 1]}.get(name, mean[None].expand(N, -1)); W = [(start_at(int(s), K["pp"][i]) if "pp" in K else start(int(s)))[0] for i, s in enumerate(K["seed"])]; g = np.random.default_rng(SEED)
         assert max(np.abs(w.state() - s).max() for w, s in zip(W, K["s0"])) < 1e-3, "replayed start differs"
         hz, ha = hist0.clone(), torch.tensor(norm(K["hact"]).reshape(N, 2, 10)).cuda(); warm, b1, b2, last = None, np.full(N, 1e9), np.full(N, 1e9), None; pe = []
@@ -116,7 +119,7 @@ if __name__ == "__main__" and mode == "run":
             for q in range(RE):
                 bl = torch.tensor(norm(A[:, q * FS:(q + 1) * FS]).reshape(N, 1, 10)).cuda()
                 for u in range(FS):
-                    for i, w in enumerate(W): w.step(A[i, q * FS + u]); s = w.state(); b1[i], b2[i] = min(b1[i], far(s, K["goal"][i, 0])), min(b2[i], far(s, K["goal"][i, 1]))
+                    for i, w in enumerate(W): (w.step if name == "replay" else lambda x: mv(w, x))(A[i, q * FS + u]); s = w.state(); b1[i], b2[i] = min(b1[i], far(s, K["goal"][i, 0])), min(b2[i], far(s, K["goal"][i, 1]))
                 hz = torch.cat([hz[:, 1:], encode(np.stack([w.render() for w in W]))[:, None]], 1); ha = torch.cat([ha[:, 1:], bl], 1)
         end = [float(far(w.state(), G[0])) for w, G in zip(W, K["goal"])]; R[name] = dict(best=b1.tolist(), best_goal2=b2.tolist(), end=end, minutes=(time.time() - t) / 60); json.dump(R, open(OUT, "w"))
         say(f"{name:10s} goal 1: {summary(b1)} | goal 2: {100 * (b2 < 20).mean():.0f}% | {R[name]['minutes']:.1f} min")

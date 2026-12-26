@@ -462,3 +462,352 @@ Raw = pusher / F1 at 16 px / colour / shape / forecast skill. Scores by the rule
 
 ## 2026-12-25 08:24 — Whole-latent linear baseline finished in both directions
 - D -> V: whole-latent linear 24% (16, 33). Our imagined message minus it: +23 points (14, 32). V -> D: +17 (7, 27). Both intervals above 0: by the rule of 07:47, the nonlinear dictionary helps control beyond an INTACT-type linear map at 3,600 matched moments. This is our own version of such a map on our latents, not INTACT's system.
+
+## 2026-12-25 08:35 — E029: receiver with different controls (rules fixed before any result)
+- Question it answers (Usefulness, Listening): does a latent message beat "the sender's pictures + its plan" when the receiver cannot use the plan as it is?
+- Only one thing changes: the receiver's tool is moved by a two-link arm that takes joint speeds. Same table, pieces, camera, encoders and data; both receivers get a new predictor trained on the same frames with the actions rewritten (recipe unchanged). Sender models, dictionaries and message (3,600 matched moments) unchanged.
+- Size of the change, measured: a single fixed linear map of the table action explains 88% of the joint command. This is a moderate change of controls, not a different body. Any claim is limited to "different controls of the same tool".
+- Rival (main comparison): the sender's full-quality pictures + its plan; the receiver learns the sender's controls from 3,600 four-frame windows with the sender's actions, from the same scenes as our matched moments. It gets more than we do (4 frames in a row and actions, against single moments). Best of 7 fits on held-out windows. References: plan read as if it were joint commands (raw), exact conversion (true; best case), own goal, none, the sender's motion copied exactly, whole-latent linear message.
+- Tasks: test4, 100 fresh tasks from seeds 340000+, pusher moved 70-110 px, 8-block plans carried out whole, 80 steps, 128 samples. Planner limited to joint commands as large as 95% of the training ones, the same for every condition.
+- Valid if: simulator planner >= 70% on test4; the receiver passes all gates and reaches its own goal in >= 50% of the 41 dev tasks. If not ready: diagnose, no message test on it.
+- Marks: Usefulness >= 80, Listening >= 80 with goal 1 <= 20%, in both directions.
+- Main reading, imagined message minus rival, paired 95% interval: above 0 in both directions -> the latent beats pictures + plan when controls differ; above 0 in one -> claimed for that direction only; includes 0 -> no advantage shown, not claimed; below 0 -> pictures win here too, and we stop claiming any robot advantage over pictures for different controls.
+- Prediction: the change is moderate and the rival is generous, so the rival probably learns the controls and ties or wins.
+
+## 2026-12-25 08:50 — E030: real robot footage (rules fixed before any result)
+- Questions: Facts, Future and Real dictionary on real video. No simulator, so nothing about Usefulness or Listening.
+- Data: BridgeData V2 (public, real arm, 5 pictures per second, fixed camera, recorded actions; NVIDIA LeRobot copy). D trains on 16 video files (4,773 episodes), V on 16 OTHER files (5,471), dictionary moments (3,600) from 4 further files, test on 3 further files (740 episodes). Few test instructions occur in training (2% for D, 8% for V).
+- Same recipe as in the simulated world: frozen encoders, 256 numbers per patch, same predictor, 20,000 steps. One model step = 0.4 s; forecast 2 s.
+- No object labels exist here, so what is checked: gripper open/closed, gripper motion over 2 s read from the latents, objects named in the instruction, and the forecast of the patches that change most.
+- Own-skill gate (each model): open >= .85 balanced, motion R2 >= .75, words >= 2x chance, forecast skill >= .30 on changing patches, true against shuffled actions >= .30. These bars are lower than in the simulator because the scenes are new and labels are indirect. A model that fails is diagnosed once, not translated.
+- Message marks: Facts >= 80 and Future >= 80, both directions, 3,600 matched moments; baselines: whole-latent linear map, constant, wrong pairs, the sender's picture encoded by the receiver.
+- Then equal size: 0.5 and 1 KB messages against pictures compressed to the same size (with the same clean-up network for the pictures as on 12-24). Paired interval above 0 -> the latent message beats a picture of the same size on real footage; includes 0 -> not shown; below 0 -> pictures win on real footage too and the small-message claim is closed for good.
+
+## 2026-12-25 08:55 — E032 added: the sender knows something the picture does not show (rules fixed before any result)
+- Why: a latent computed from a picture cannot hold more than the picture. So with full pictures, "picture + a good reader" should tie or win almost everywhere, hidden objects included. A message can only win on size, or by carrying what the sender LEARNED. This was missing from the plan.
+- Question (Future): when the sender has lived in a place and the receiver has not, does the sender's imagined future, sent as a latent, beat the sender's pictures + plan?
+- One change: in the new place, red, blue and purple pieces glide on after a push (damping .99 against .85 per 0.01 s). A still picture does not show it. Senders continue training for 8,000 steps on 4,000 scenes there; the receiver has never been there. The dictionary stays the old one, fitted in the normal world (3,600 matched moments): nobody gets shared data from the new place.
+- Test: 600 new scenes there, 2 windows each, forecast 5 steps (2.5 s), positions of all moving pieces read by the receiver's own detector; error capped at 64 px; skill against "nothing moves".
+- Rival: full pictures + plan, imagined by the receiver. Control: the message of a sender that has NOT been there (separates experience from translation). Ceiling: a receiver that has been there.
+- Reading, paired by scene, 95%: message minus rival above 0 in both directions -> a latent message carries learned knowledge that pictures + plan do not; one direction -> claimed for that one; includes 0 or below -> not claimed. The gain must disappear for the sender without the experience, otherwise the cause is something else.
+- Limit, stated now: the receiver could also learn the place itself from data, and simple facts could be sent in words ("red pieces glide"). If the test is positive, the next question is how many scenes of own experience the message is worth.
+
+## 2026-12-25 08:55 — Checks before the tests run
+- E029 tasks: simulator planner under joint controls 98% on dev, 97% on the 100 test tasks -> valid.
+- E029 rival, known answer: when the receiver's controls equal the sender's, the learned rival forecasts as well as the original model (held-out error .1098-.1118 against .1121; nothing moves .1839). The rival is not handicapped.
+- E031 foundation (experiments/dictionary/world3d.py): MuJoCo table with a wall, two cameras on opposite sides. 35% of pieces are hidden (< 20% seen) from exactly one side, 0% from both; 23% of pieces move in 2.5 s; 0.1 s per scene on a laptop. Not done yet: planner check, training data.
+- E030 translation (3,600 matched moments) starts by itself only if both models pass the gate.
+
+## 2026-12-25 09:25 — Power cut
+- The Jetson lost power at about 09:23 and was back at about 09:29. Checked after the restart: all weights, latents, data sets and result files open correctly. Lost: the first joint-control training (step 10,500 of 20,000), the paused repeat seed (step 7,000) and part of the real-footage encoding; these start again. Data for E030 and E032 were already complete. fe_train.py now saves everything every 1,000 steps and continues exactly from there (checked: a killed and continued run gives identical weights); the frame file is only put in place once complete.
+
+## 2026-12-25 09:35 — E033 planned: a better message for imagined futures (rules fixed before any result)
+- Why: in robot step 2 (D -> V) the translated REAL goal reaches 65% (V's own goal 61%), but the translated IMAGINED goal only 47%. Translation is not the main loss there; the sender's imagination is. The dictionary has only been fitted on real moments, never on imagined ones.
+- Change A (first, alone): fit the dictionary on the sender's IMAGINED latent of a moment -> the receiver's real latent of the same moment. Still 3,600 matched moments; the sender uses its own earlier frames and plan.
+- Change B (only after A is read): train the predictors on several steps in a row instead of one. This also helps the picture rival, so the rival gets it too.
+- Offline check first (forecast of moving pieces, scenes not used for fitting). Robot test only if A improves the forecast in both directions (paired 95% interval above 0), then on fresh tasks, never test3 again.
+- Reading on the robot: new minus old message above 0 -> A is adopted; otherwise not. Against pictures + plan, a tie is the realistic aim at full size, since a latent made from pictures cannot hold more than the pictures.
+- Order: after E029, E030 gates and E032.
+
+## 2026-12-25 09:45 — Order changed after the user's direction: "not worse than pictures" and generalisation come first
+- The user's point: a latent cannot hold more than the picture; the claim to prove is that it is NOT WORSE, and that this generalises.
+- State today: not shown. On the robot the message is 13 and 22 points below pictures + plan.
+- "Not worse" fixed now: message minus pictures + plan, paired 95% interval entirely above -10 points of robot success, both directions. 100 tasks cannot show this (the interval is about +-11 wide even at a true tie), so the final test needs about 300 fresh tasks per direction. Offline forecast: interval entirely above -.05 skill.
+- "Not worse" only matters together with what the message saves, so its size is always reported next to the picture's size.
+- Generalisation list: colour-shape pairs never seen (test_heldout, used for the first time in E033 for fixed methods), different training data (done), other camera (done, one direction), other controls (E029), real footage (E030).
+- E033 change A moves to now, with a stricter rival: the rival's own imagination gets the same repair network on the same moments. Main comparison: new minus old; second: new minus the repaired rival.
+- E032 (the sender knows more) moves behind these. Nothing about its rules changes.
+
+## 2026-12-25 09:55 — Points checked for the user; literature check on the algorithm; E034 rules fixed before results
+- INTACT / LeWM latent: one vector of 192 numbers (LeWM config: embed_dim 192). INTACT does NOT claim that something beats a linear map; its appendix uses a linear map and it works between its own models. "Better than a whole-latent linear map" (+17 and +23 points on the robot) is OUR result, on our patch latents.
+- 1 KB message: keeps 95% of the full latent's forecast skill (.690 and .683 of .723) and passes every own-skill mark, but the picture of the same size keeps .720.
+- Literature: 2512.24497 (JEPA planning study) finds 2-step training best in simulation and 6-step on real robot video; our predictors use 1 step. Rest of our recipe (depth 6, 3 frames, squared cost, sampling planner) agrees with its simulated-task recipe. 2608.08832 (codec for vision features) trains the codec through the frozen later layers instead of on plain rebuilding error; it does not compare with sending a picture.
+- E034, one change: the 1,024 B compressor is also trained so that the frozen predictor forecasts the same change as from the full latent. The picture's clean-up network gets the same new loss. 2 seeds each, model D.
+- Reading (forecast skill, paired by scene, 95%): new message minus new picture, entirely above -.05 in both seeds -> "not worse than a picture of the same size" is shown in simulation, for forecasting; entirely above 0 -> better; otherwise not shown. All facts marks must still pass. The ceiling is .723 and the picture is already at .720, so a win is not expected; a tie is.
+- E033 change B (2-step training; 6-step for real footage) follows after change A is read.
+
+## 2026-12-25 10:00 — E034 shortened before any result
+- At 1.2 s per step the 15,000-step runs would take 5 hours each round. Only step 200 had been seen. Now both sides (message and picture) continue from their trained networks of 12-24 for 2,500 steps with the new loss, learning rate 2e-4. Rules and readings unchanged. The real-footage encoding is paused until E034 ends.
+
+## 2026-12-25 10:33 — E033 change A, first direction (V -> D), offline forecast of moving pieces
+- Forecast skill, normal scenes (1,821 pieces): old message .818, new message .814, pictures + plan .722, repaired pictures + plan .725, translated real future .989. Colour-shape pairs never seen (1,784 pieces): .806 / .809 / .725 / .722 / .993.
+- New minus old: -.004 (-.009, +.001) and +.002 (-.002, +.007): fitting the dictionary on imagined latents does NOT help here. By the rule (improvement in both directions needed) change A cannot be adopted any more; D -> V is still read for completeness.
+- Message minus repaired pictures + plan: +.090 (+.069, +.112), unseen pairs +.087 (+.065, +.108). In this direction the message is not only "not worse" (above -.05) but better, also on unseen pairs. Likely reason: V forecasts better than D, and the message carries V's forecast. So D -> V may well go the other way; no general claim before it is in.
+- Open contradiction: on the robot the same V -> D message was 13 points BELOW pictures + plan. A better forecast of where pieces end up did not give a better goal for D's planner. Idea to test next: goals imagined by the receiver itself suit its planner (pictures + plan 50% and 69% against its own real goal picture 45% and 61%; differences not tested).
+
+## 2026-12-25 10:40 — E033 change A finished; change B rules fixed before results
+- D -> V, offline: old message .697, new .713, pictures + plan .821 (repaired .820), translated real future .985; unseen pairs .704 / .715 / .813 / .815 / .990. New minus old +.017 (+.009, +.025) and +.011 (+.002, +.019). Message minus repaired pictures + plan -.106 (-.128, -.085) and -.101 (-.121, -.080).
+- Change A: helps D -> V a little, not V -> D. The rule asked for both directions: NOT adopted.
+- What both directions show together: V's own forecast .821 arrives in D as .818; D's own .722 arrives in V as .697-.713; real futures arrive at .985-.989. Translation loses little; the message is about as good as its SENDER's forecast, and pictures + plan about as good as the RECEIVER's. The same holds on colour-shape pairs never seen.
+- So "not worse than pictures + plan" is shown offline for V -> D only, and depends on who forecasts better. It would hold in both directions if both models forecast equally well.
+- Change B: both predictors continue 6,000 steps (learning rate 1e-4) with 2-step training. Control: the same 6,000 extra steps with 1-step training. Reading: own forecast skill, 2-step minus 1-step, paired 95% above 0 in both models -> adopted; else not. Then "not worse" is read again in both directions with the better recipe (bar -.05), with both sides using it.
+
+## 2026-12-25 11:16 — E034 finished: 1,024-byte message is not worse than an equal-size picture for forecasting (margin .05), model D, simulation
+- Forecast skill: new message .711 / .709 (old .690 / .683), new picture .726 / .724 (old .720), full latent .723. Colour .927 / .926 against .984 / .984. All own-skill marks pass.
+- New message minus new picture, paired over 588 scenes: -.015 (-.032, +.001) and -.016 (-.034, +.003). Both entirely above -.05 -> by the rule of 09:55, "not worse than a picture of the same size" is shown for forecasting. NOT better.
+- New minus old message: +.021 (+.008, +.034) and +.026 (+.014, +.038): the new training is adopted for small messages. The picture's own gain is not resolved (+.006, +.005).
+- Limits: the .05 margin was chosen today, after the old results (.03 and .037 behind) were known, though before these; one model, one size, same camera, no translation to another model, no robot; colour is read 6 points worse than from the picture.
+- Real-footage encoding resumed by itself; 2-step training (E033 B) started.
+
+## 2026-12-25 13:00 — E029: D with joint controls passes all model gates but not the robot bar; one fix, fixed before its result
+- D (joint controls): colour 97%, shape 100%, forecast skill .742 (map) / .704 (pieces), true against shuffled .704 / .678: all gates pass. Own goal on the 41 dev tasks: 39%, none 5% (table controls: 59%). Bar 50% -> NOT READY, no message test was run.
+- Cause found: 51% of the planner's random joint commands ask for more than the world's speed limit and get cut off (27% by more than a fifth). Training commands never do. The simulator planner is not hurt by this (98%), a learned model is.
+- Fix: planner commands limited to size 1.5 instead of 2.1 (about 15% over the limit, few by much). One value, not chosen by trying several. Same for every condition and for V. The simulator planner is checked again with it.
+- Reading: own goal on dev >= 50% -> message test runs as planned on test4 (never used so far by a model). Below 50% -> D is not used as receiver under joint controls; the test is then V only, and said so.
+
+## 2026-12-25 13:10 — E029: D ready after the tighter command limit, narrowly
+- Own goal on the 41 dev tasks 51% (39% before), none 2%. Simulator planner on test4 with the new limit: 96%. All gates pass -> by the rule of 13:00 the V -> D message test runs on test4.
+- Caution: 51% is one task above the bar, and the limit was changed after a first miss on the same dev tasks; the fresh test4 tasks give the unbiased own-goal number.
+- The changed controls do matter: read as if they were joint commands, the sender's actions give D a held-out forecast error of .307, worse than "nothing moves" (.184). The rival has to learn them.
+
+## 2026-12-25 14:33 — E029 V -> D, partial (4 of 9 conditions; no reading before the rival is in)
+- test4, 100 tasks: D own goal 48%, none 3%, sender's motion copied 6%, imagined message 35%. The rival's imagined goal is as close to the real goal as with the exact conversion (.329 against .338; nothing moves .601), so it did learn the controls. V with joint controls finished training; its checks run.
+
+## 2026-12-25 14:51 — E029 V -> D: main comparison in (5 of 9 conditions)
+- Pictures + plan, controls learned from 3,600 windows: 46% (36, 56); imagined message 35% (26, 44); D's own goal 48%. Usefulness: message 71 (51, 95), rival 96 (72, 126).
+- Message minus rival -11 points; the 95% interval ends at about 0 (exact values in the 14:55 entry). By the rules of 08:35 the latent does not beat pictures + plan here; "above 0 in both directions" is out of reach, whatever D -> V gives. "Not worse" (above -10) is not shown either.
+- The rival is as good as D's own goal: 3,600 windows are enough to learn these controls. My prediction (tie or win for the rival) held.
+- V with joint controls: own goal 59% on dev, fine check passed, last check running.
+
+## 2026-12-25 14:55 — E029 V -> D exact interval; E035 planned (rules fixed before results)
+- Message minus rival -11.0 (-22.0, 0.0): includes 0 -> "no advantage shown, not claimed". Nearly a loss; 12 tasks solved only by the message, 23 only by the rival.
+- Pattern in three robot tests: the message forecasts pieces as well as its sender (offline V -> D better than pictures + plan) but is a worse GOAL. Suspected cause: the planner compares all 16,384 numbers equally, while the translation keeps only about half of the variance (.505 on held-out matches); numbers that did not survive translation still steer the plan.
+- E035, one change: the receiver weights each number by how reliable it was on held-out dictionary matches (1 / (translation error + own forecast error)). No extra data. Pictures + plan gets the same treatment with its own errors.
+- Development only: 100 new tasks (seeds 350000+), table controls, V -> D. Reading: weighted minus unweighted message, paired 95% above 0 -> goes to a fresh final test in both directions against the equally weighted rival; otherwise dropped.
+
+## 2026-12-25 15:33 — V ready with joint controls; E035 moved forward
+- V (joint controls): colour 100%, shape 100%, forecast skill .809 / .810, true against shuffled .778 / .792, own goal 59% on dev, none 2% -> READY; the D -> V message test (test4, all 9 conditions) is being prepared.
+- The four remaining V -> D reference conditions wait behind E035 (they cannot change the main reading). E035 so far: unweighted message 32% on 100 new dev tasks.
+- Real footage: both encodings finished 15:29 (V keeps 96% of the variance in 256 numbers per patch); D's predictor is training.
+
+## 2026-12-25 15:53 — E035 (trust-weighted goals): no clear gain, dropped by the rule
+- 100 new dev tasks, V -> D, table controls: weighted message 36%, unweighted 32%; difference +4 (-6, 14), 16 tasks solved only with weights, 12 only without. The rule asked for an interval above 0 -> dropped. The two picture conditions were stopped, since they no longer decide anything.
+- Not proven useless: a gain of up to about 14 points is compatible with these data; 100 tasks cannot resolve 4 points.
+- So the gap on the robot is not explained by "all numbers count equally". Remaining suspects: the message goal is imagined by ANOTHER model, whose errors the receiver's planner cannot reproduce; and the receiver's own weakness. The 2-step training (E033 B) addresses the forecasts and is next.
+- Order now: D -> V robot test and real footage first, then the V -> D references (imagined goal 2, whole-latent linear, exact and raw plan), then 2-step training resumes.
+
+## 2026-12-25 16:33 — E029 V -> D: Listening, joint controls
+- Sent goal 2: reaches goal 2 in 33%, goal 1 in 2%. Listening 69 (48, 95): below 80, NOT passed (goal 1 <= 20% ok). Same picture as with table controls (76).
+- D -> V: rival learned the controls (held-out .0874; its imagined goal is .244 from the real one, exact conversion .251, nothing moves .466). Robot test started.
+- Real footage: D's one-step held-out error has been nearly flat since step 5,000 (.193-.195 against .27 for "nothing moves", about 29% better; in the simulated world about 42%). The gate may be missed; no change to the recipe before the gate is read.
+
+## 2026-12-25 17:35 — E029: V -> D complete; D -> V message in; E030 training shortened before its gate
+- V -> D, last conditions: exact conversion of the plan 51% (41, 61); plan read as if it were joint commands 0%; whole-latent linear message 15% (8, 22). Message minus linear +20 (10, 30); message minus raw plan +35 (26, 44); rival minus raw plan +46 (36, 56).
+- So pictures + plan only works after the receiver has LEARNED the sender's controls; without that it is useless, while our message needs nothing new when controls change (the dictionary was fitted before, on single moments). This was a reference condition, so it is a lead, not a claim.
+- D -> V so far: V own goal 66%, none 3%, copied motion 6%, imagined message 43% (33, 53); Usefulness 63 (48, 81): below 80. Rival running.
+- E036, follow-up, rules fixed now: how many shared windows does the rival need to learn the controls? V -> D, rival fitted on 16, 64 and 256 windows (best of the same fits), test4, against the existing message (35%). Reading: the message is better at N if the paired 95% interval of message minus rival is above 0. Reported with its price: the dictionary itself used 3,600 matched moments, once.
+- E030: D's held-out error on its OWN training files rose from .193 (step 7,000) to .207 (step 15,000): it memorises. Before any gate result, both real-footage models are set to 8,000 steps (same recipe otherwise). The long D run is stopped and never scored.
+
+## 2026-12-25 17:53 — E029 D -> V: pictures + plan wins clearly; main reading of E029 closed
+- V with joint controls, test4: own goal 66%, pictures + plan (controls learned from 3,600 windows) 70%, imagined message 43%, none 3%. Usefulness: rival 106 (90, 126), message 63 (48, 81).
+- Message minus rival -27 (-39, -15): 10 tasks solved only by the message, 37 only by the rival. V -> D was -11 (-22, 0).
+- By the rules of 08:35: once the receiver may learn the sender's controls from as many shared windows as our dictionary has matches, pictures + plan wins here too. We stop claiming any robot advantage over pictures for different controls. "Not worse" is also refuted for D -> V (the whole interval is below -10). My prediction (tie or win for the rival) held.
+- Matches the offline finding: with D as sender the message carries D's weaker forecast, while pictures + plan uses V's own, better one.
+- Still open, as a separate and narrower question: E036, how few shared windows the rival needs.
+- 2-step training of D finished (held-out .106, before .109; not yet scored); V's follows.
+
+## 2026-12-25 18:33 — E029 D -> V: raw plan
+- The sender's plan read as if it were joint commands: 0% (as in V -> D). Goal-2 message and whole-latent linear message still running.
+- Trainings on track: real-footage D at step 6,000 of 8,000 (held-out .196, nothing moves .274); V 2-step at 1,000 of 6,000. No gate read yet.
+
+## 2026-12-25 18:40 — Where the robot gap comes from, and the next fix (rules before results)
+- Table controls, earlier test: D -> V translated REAL future 65% against V's own goal 61%, translated IMAGINED future 47%. So for D -> V the loss sits in the sender's forecast, not in the translation. V -> D: real 35%, imagined 37%, own 45%, pictures + plan 50%: here the forecast costs nothing visible; the suspects are translation detail and the receiver's planner.
+- Fix 1 (running): 2-step training of the forecasts. If D's forecast skill gains (paired 95% interval above 0), then a robot test D -> V on 100 fresh tasks (seeds 360000+), joint controls: message from the 1-step D, message from the 2-step D, pictures + plan. Only the sender's predictor changes. Helps = 2-step minus 1-step above 0 (paired 95%). If D does not gain offline: no robot test, fix dropped.
+- Fix 2 (candidate, V -> D, not built): train the dictionary through the receiver's frozen predictor, as in the 1 KB training that helped, so that it keeps what the receiver's planner uses. Offline first.
+- Limit to state openly: with the same picture, the plan, and learned controls, the receiver has all the sender's information. A message can then only win through a better forecast by the sender or through information the receiver lacks (E032).
+
+## 2026-12-25 19:00 — E030: D misses its own-skill gate on real footage; no translation; cause and repair
+- D (8,000 steps), 1,398 windows from 740 new episodes: gripper open/closed .848 (bar .85, missed by .002), motion R2 .899 (ok), words .174 against chance .083 (ok), forecast skill .394 (ok), true against shuffled actions .249 (bar .30, missed). Two misses -> NOT passed. The bars are not moved. queue_e030b.sh will refuse to translate.
+- Diagnosis (once; bridge_diag.py). True-against-wrong-action number after 5 steps: training episodes .389, held-out episodes of the same video files .350, new files .249. Forecast skill .520 / .478 / .394. Gripper .915 / .905 / .848. So the model learns the task but transfers only partly to new video files. The wrong actions being too similar is not the reason (.222-.259 in every quarter). 68% of the gripper errors are at half-open readings, but clear readings also drop on new files (.940 -> .886).
+- V's training goes on: its gate tells whether this is D or the amount of footage.
+- Repair, one change: twice the footage per model (16 more files each, next in the same random order), same recipe. The first test files have now been used for a gate and a diagnosis, so the second attempt is judged on 3 NEW test files, same bars. Download started; encoding and training only after V's gate. If the second attempt misses: real footage is reported as "own skill not reached", without translation.
+
+## 2026-12-25 19:35 — E029 finished: D -> V complete
+- Last conditions, test4, 100 tasks: exact conversion of the plan 64% (54, 73); sent goal 2 reaches goal 2 in 42% and goal 1 in 1%; whole-latent linear message 15% (8, 22).
+- Listening 64 (47, 83): below 80, NOT passed (goal 1 <= 20% ok). Usefulness 63 (48, 81), not passed.
+- Message minus whole-latent linear +28 (17, 39); V -> D was +20 (10, 30): with different controls the learned dictionary beats the linear map in both directions. Message minus pictures + plan -27 (-39, -15), minus exact conversion -21 (-33, -9).
+- E029 verdict: the message works across different controls (43% and 35% against 3% without it) and beats a linear map, but misses both marks in both directions and loses to pictures + plan once the controls are learned.
+- E030: 35 of 35 extra video files downloaded and size-checked. E036 robot test started at 19:27 (three conditions).
+
+## 2026-12-25 19:45 — E030 second attempt queued (repro/queue_e030c.sh)
+- Per model: old 16 + new 16 video files, 16,000 steps (same number of passes over the data as 8,000 steps on 16 files), same PCA and action scaling as before; judged on up to 2 windows per episode of 3 new test files (test2). Bars unchanged. Starts by itself after V's first gate. If V passes its first gate, V's second run is still done, so that both get the same treatment.
+- A slip, no damage: the old frame script was started by mistake for about a minute and stopped before it wrote anything (file times of pool.npz and test.npz unchanged).
+
+## 2026-12-25 20:02 — E030 first attempt: V passes its own-skill gate on real footage, D does not
+- V, same 1,398 test windows: gripper .899, motion .917, words .241 (chance .081), forecast skill .482, true against shuffled actions .362: all five bars passed. D (18:46): .848 and .249 missed.
+- So the recipe can reach the bars on real footage; D is the weaker model there too, as in the simulated world. Not a clean model comparison: D and V train on different files (V 5,471 episodes, D 4,773).
+- By the rule both must pass before translating, so no translation yet. The second attempt (twice the footage, both models, new test files) started at 20:01.
+- E036, first condition: pictures + plan with controls learned from only 16 shared windows reaches 33% (message 35%). The paired reading comes when 64 and 256 are in.
+
+## 2026-12-25 20:33 — E036: no advantage over pictures + plan with few shared windows; idea dropped
+- V -> D, joint controls, test4, 100 tasks. Pictures + plan with controls learned from 16 / 64 / 256 / 3,600 shared windows: 33 / 32 / 46 / 46%. Message: 35%.
+- Message minus rival: +2 (-8, 12), +3 (-10, 15), -11 (-23, 1). No interval above 0 -> the message is not better at any N. Even 16 windows are enough for the rival to draw level, and 256 are as good as 3,600.
+- With this, "different controls" gives no robot win over pictures + plan in any form tested. Only the raw plan (0%) loses clearly. One direction only; not repeated for D -> V, where the rival's lead is larger.
+- V's 2-step training finished (held-out .0888); offline check next. To read it earlier, the unchanged models are scored on the same windows now; the 1-step control still follows and decides whether a gain comes from the 2 steps or just from more training.
+
+## 2026-12-25 20:52 — E033 B, first direction: 2-step training makes both forecasts a little better; E032 starts; robot test of the 2-step model postponed
+- Against the UNCHANGED models (paired by scene, 95%; the 1-step control is still to come): D's own forecast skill .722 -> .750, +.027 (+.018, +.037); unseen colour-shape pairs .725 -> .751, +.025 (+.016, +.034). Message V -> D (V's forecast): .818 -> .833, +.015 (+.008, +.022); unseen .806 -> .828, +.021 (+.013, +.029). Both clearly above 0.
+- Inside the 2-step models, V -> D message minus D's own forecast from pictures + plan: +.083 (+.063, +.104), unseen +.077 (+.057, +.097): the message is better in this direction, also when the rival gets the 2-step training too.
+- Not adopted yet: the rule compares with the 1-step control (same extra steps), which starts next.
+- Change to the plan of 18:40, decided before any robot result and with this reason: D closes only about a quarter of its gap to V (.027 of about .10). With 96 tasks the robot interval is about +-11 points and the expected gain a few points, so that test would very likely be inconclusive. It is postponed until the control is read and until the tasks are enough (about 300) or the forecast gain is larger. The 96 fresh tasks (test6.npz) stay unused.
+- The free GPU slot goes to E032 instead (the sender knows something the picture does not show), whose rules have been fixed since 08:55. It is the one setting where a message can hold more than pictures + plan.
+
+## 2026-12-25 20:56 — E033 B, second direction (D -> V): message improves, the gap to pictures + plan stays
+- Against the unchanged models: message D -> V .697 -> .720, +.023 (+.013, +.033); unseen pairs .704 -> .734, +.030 (+.019, +.040). V's own forecast from pictures + plan .821 -> .838, +.017 (+.010, +.024); unseen .813 -> .835, +.022 (+.014, +.030).
+- Inside the 2-step models: message minus pictures + plan -.118 (-.140, -.099), unseen -.102 (-.123, -.080). "Not worse" (-.05) is refuted for D -> V, forecasting too. With the dictionary fitted on imagined latents: -.103 (-.124, -.083).
+- So 2-step training lifts both sides almost equally; it does not close the gap. The robot test of the 2-step D stays postponed.
+- 2 steps against 1 step is open until the control is in (D's control training started 20:54).
+
+## 2026-12-25 22:50 — End of the autonomous period
+- Still running, no new direction started: E030 second attempt (D at 13,500 of 16,000 steps, then its check, then V), E033 B 1-step control (both trained, scoring next), E032 (encoding V's gliding-world pictures, then D's, two trainings, scoring). These have fixed rules and finish by themselves.
+- Waiting for the user's approval: the next direction after these results.
+
+## 2026-12-25 23:10 — E030 second attempt: D misses again; real footage closed without translation
+- D, 16 + 16 video files, 16,000 steps, 1,361 windows from 967 episodes of 3 new files: gripper .781 (bar .85, missed), motion .880 (ok), words .216 against chance .069 (ok), forecast skill .403 (ok), true against shuffled actions .266 (bar .30, missed). The same two bars as in the first attempt.
+- Not directly comparable with the first attempt (.848 and .249): other test files. So twice the footage did not repair D; whether it helped a little cannot be read from this.
+- By the rule of 19:00: reported as "own skill not reached" for D, no translation on real footage, so no claim about Facts, Future or Real dictionary there. What stands: V passes all five bars on the first test files.
+- V's second run stopped just after it began (its encoding only): both models must pass, so it could not change the outcome. The GPU goes to E032. Not restarted without approval.
+
+## 2026-12-25 23:15 — Approved by the user
+- If E032 is positive by its rules (08:55): a robot test in the same gliding world with about 300 tasks, then 3D with hidden pieces (E031). If E032 is not positive: report first, no robot test.
+- A stronger model in place of D only if it helps to answer one of the five questions, not for a better score. Reading: it does not help in the simulated same-picture setting (a better forecaster lifts pictures + plan as well, as the 2-step training showed). It would help on real footage, where the dictionary question is untested because D misses its own-skill bars. So: not now; proposed only for real footage, after E032, and it must be a really different encoder from V, otherwise the translation is trivial.
+
+## 2026-12-25 23:22 — E033 B finished: 2-step training adopted
+- Own forecast skill, 2-step minus 1-step with the same number of extra steps (paired by scene, 95%): D +.023 (+.013, +.032), unseen pairs +.030 (+.020, +.039); V +.021 (+.014, +.029), unseen +.024 (+.016, +.032). Above 0 in both models -> ADOPTED for new models. The gain comes from the 2 steps: the 1-step control stays at the old level (D .727 against .722, V .817 against .821).
+- "Not worse than pictures + plan" (-.05), 2-step models: V -> D +.083 (+.063, +.104): holds, and better; D -> V -.118 (-.140, -.099): refuted. One direction only.
+- E032 is running with the 1-step models and stays unchanged; its comparison is fixed. V's training in the gliding world started (step 500 of 8,000).
+
+## 2026-12-25 23:45 — Overnight plan (user: decide and schedule everything until 09:00) and E037 rules, fixed before the E032 result
+- Order: E032 result -> E037 (robot, only in a direction where E032 is positive) -> 3D (E031).
+- E032 positive in a direction = on all moving pieces, message minus pictures + plan AND message minus the message of the sender without the experience both have paired 95% intervals above 0.
+- E037, Usefulness of experience: gliding world, table controls, planner setting of 12-25 06:21 unchanged (shifted pusher, 40-step plans, 80 steps). 300 fresh tasks (seeds 370000+) in which the piece to be moved is a gliding colour. The receiver has never been in this world, neither its forecasts nor its planner.
+- Conditions: message (sender with the experience, imagined goal), pictures + plan imagined by the receiver, message of the sender without the experience, receiver's own real goal picture; copied actions as a check; "no message" on the first 100.
+- Validity first: simulator planner >= 70% on 100 of the tasks; receiver's own goal at least 20 points above no message. If not, the test is called invalid, not negative.
+- Reading (paired over tasks, 95%): message minus pictures + plan above 0 AND message minus the unknowing sender's message above 0 -> experience sent as a latent helps the robot more than pictures + plan. Only the first above 0 -> helps, cause not shown. Interval entirely above -10 -> "not worse". Otherwise not shown. No more tasks are added after looking.
+- Risk stated now: the receiver's planner does not know gliding either, so even a right goal may be missed; the own-goal condition shows how much.
+
+## 2026-12-25 23:55 — E031 design for 3D, fixed before any 3D training
+- E037 tasks: 300 of 353 fresh tasks with a gliding goal piece (the first draw gave only 209, so more seeds of the same range were added before any result).
+- Problem seen while designing: a dictionary fitted on what the receiver sees at the same moment learns to leave hidden pieces OUT, because the receiver does not see them. So the 3,600 matched moments come from scenes WITHOUT the wall (nothing hidden); the test scenes HAVE the wall. The two models' own training scenes have the wall in half of the cases, so both kinds are familiar.
+- Two robots on opposite sides: V sees the near camera, D the far camera. 4,000 scenes each, DIFFERENT scenes. New models use 2-step training (adopted 23:22).
+- Step 1, own skill: each model finds the pieces it can see (>= 50% visible) with fine F1 >= .85, position error in table coordinates, match within 4 cm; forecast skill >= .60; true against shuffled >= .30 (same bars as in 2D).
+- Step 2, Facts: pieces hidden from the receiver (< 20% visible to it, >= 50% visible to the sender) are found by the receiver's own reader in the translated message. Baselines: the receiver's own picture (should be near 0), the sender's PICTURE encoded by the receiver + the same kind of dictionary fitted on the same moments, whole-latent linear map. Marks: Facts >= 80 of what the reader finds for pieces the receiver sees itself; both directions.
+- Expectation: beats the receiver's own picture by far; against the sender's picture a tie at best, because it holds the same information. So the claim would be generalisation to 3D and hidden pieces, not a win over pictures.
+
+## 2026-12-26 00:05 — E031: small additions before any 3D result
+- Step 2 (hidden pieces) needs only the "finds the pieces it sees" bar of both models, because it uses no forecast; the forecast bars are still reported and needed for any later Future or robot claim in 3D.
+- Facts here = 100 x (found among pieces hidden from the receiver, with the message - with its own picture) / (found among pieces it sees itself, own picture - the same). Reader first tested on known answers (clean grid, noise).
+- Checked: the projection formula puts 187 of 187 piece centres on the piece's own pixels in the simulator; the wall formula agrees with the rendered visibility in 241 of 242 clear cases. Camera raised and wall made higher (table fills more of the picture); 36% of pieces are hidden from exactly one side.
+
+## 2026-12-26 00:30 — E032, V -> D: a message carries what the sender has learned; pictures + plan do not (positive)
+- 600 new scenes of the gliding world, 1,978 moving pieces, forecast 2.5 s, read by D's own reader. Forecast skill: message from the experienced V .783; pictures + plan imagined by D (never been there) .456; message from V without the experience .510; D itself after living there .674; translated real future .992.
+- Message minus pictures + plan +.327 (+.301, +.352); message minus the unknowing sender's message +.273 (+.247, +.299). Both intervals above 0 -> positive by the rules of 08:55 and 23:45.
+- Gliding colours only (1,047 pieces): +.465 (+.432, +.497) and +.435 (+.400, +.470). Other colours: +.154 and +.072: smaller, as expected if gliding is the cause, but not zero (these pieces can be hit by gliding ones, and the experienced V also trained 8,000 steps longer; not separated).
+- The message even beats a receiver that has lived there (-.109 (-.129, -.087) for the receiver).
+- The dictionary was fitted in the normal world only (3,600 matched moments). Nobody shared data from the gliding world.
+- D -> V is being scored; the robot test V -> D will start.
+
+## 2026-12-26 00:35 — E032, D -> V: positive too; the rule is met in BOTH directions
+- Forecast skill on all moving pieces: message from the experienced D .652; pictures + plan imagined by V (never been there) .516; message from D without the experience .433; V itself after living there .783.
+- Message minus pictures + plan +.136 (+.108, +.163); message minus the unknowing sender's +.220 (+.194, +.244). Both above 0.
+- Gliding colours: +.287 (+.250, +.322) and +.345 (+.313, +.376). Other colours: message minus pictures + plan -.053 (-.083, -.020): there V's own better forecast still wins, as in the normal world. So the gain sits where the experience matters.
+- Claim allowed (forecasting, simulation): a sender's learned experience, sent as a latent through a dictionary fitted before in another world, gives the receiver a better forecast than the sender's pictures + plan, in both directions. Even the weaker forecaster D helps the stronger V.
+- Still open: a receiver could collect its own data there (it reaches .674 / .783 after 4,000 scenes), or be told the fact in words. How many own scenes the message is worth is the next question.
+- E037 (robot) started for V -> D; D -> V follows. E031: the first encoding stopped on a variable name used twice; fixed, restarted.
+
+## 2026-12-26 00:45 — E038, rules before results: how much own experience is the message worth?
+- Question: how many scenes in the gliding world must the RECEIVER live through itself before pictures + plan (with its own updated forecast) equals the experienced sender's message?
+- Receivers D and V continue from their normal-world weights on the first 10 / 40 / 160 / 640 gliding scenes (4,000 is known: .674 / .783). Up to 2,000 steps, learning rate 1e-4, best step chosen on 200 other gliding scenes. This choice is generous to the receiver: a robot with 10 scenes does not have 200 more to tune on.
+- Same 600 test scenes and message as E032. Reading: the largest N at which message minus receiver(N) is still above 0 (paired 95%) = "the message is worth more than N scenes of own experience".
+- Price on the other side, always named: the dictionary's 3,600 matched moments (fitted once, normal world) and the sender's 4,000 scenes.
+
+## 2026-12-26 02:30 — E037 first number; E031 order changed (no rule changed)
+- E037 V -> D, 300 tasks: no message 2% (first 100), message from the experienced sender 51%. No reading before pictures + plan is in.
+- E031: the hidden-piece test needs no predictor, so it now runs before the predictor training. D's 3D training was paused at step 2,000 of 20,000 (state saved) and continues exactly from there later. No 3D score had been seen.
+
+## 2026-12-26 03:15 — E037 V -> D: the better forecast does NOT become a better robot; pictures + plan wins
+- 300 fresh gliding tasks: message from the experienced sender 50.7% (45, 56), pictures + plan imagined by D 62.7% (57, 68). Difference -12.0 (-19.3, -4.7); 48 tasks only by the message, 84 only by pictures + plan. By the rules: NOT shown, and "not worse" (-10) is not shown either. The remaining conditions run on, because they tell the cause.
+- This happens although the message's forecast of the pieces is far better (E032: .783 against .456). Two explanations, fixed before the next number (own real goal) is in:
+  A. Errors cancel: D imagines too short a push for the goal AND plans with the same wrong model; the real piece then glides on to the right place. A right goal makes D push too far. Then D's own REAL goal picture should do no better than the message (about 50%).
+  B. Translation noise: D's planner compares whole latents, and the message is farther from the real goal's latent (.515) than D's own imagination (.416), although its piece positions are better. Then the own real goal should do clearly better than the message (60% or more).
+- Success counts any moment within 20 px; at the end of the run only 13% (message) and 23% (pictures + plan) are still there.
+
+## 2026-12-26 03:20 — E038: the message is worth hundreds of scenes of own experience (forecasting)
+- Forecast skill of the receiver after N own gliding scenes. D: 10 / 40 / 160 / 640 / 4,000 = .454 / .454 / .534 / .592 / .674, message .783: the message is better at every N, also at 4,000. V: .517 / .586 / .600 / .649 / .783, message .652: better up to 160 scenes (+.052 (+.028, +.076)), equal at 640 (+.004 (-.018, +.025)), worse at 4,000.
+- By the rule: worth more than 4,000 scenes for D (part of this is V being the better forecaster), more than 160 for V. The receiver was helped by tuning on 200 other scenes.
+- E031: D finds the pieces it sees: F1 .993, median error 0.3 cm (bar .85, passed). The reader's known answers for V: .994 clean grid, .104 noise.
+
+## 2026-12-26 04:25 — E037 V -> D: cause is B (translation noise); the ceiling is also low
+- D's own REAL goal latent: 60.3% (55, 66). Own minus message +9.7 (+3.0, +16.7): by the reading of 03:15, explanation B: the message loses in the whole-latent comparison, not in where it puts the pieces.
+- But own real goal minus pictures + plan is -2.3 (-9.0, +4.3): even a perfect goal picture does not beat pictures + plan here. So this robot test cannot show the worth of experience for this receiver: its planner uses the wrong (not gliding) model either way. A perfect translation could give a tie at best. This is a limit of the test design that I named as a risk beforehand.
+- Next, offline only: split the message's error into imagination and translation, and see what lowers it (glide_noise.py). No robot success is used for choosing.
+- E031: V also finds the pieces it sees: F1 .994, median error 0.3 cm. Both passed; the hidden-piece test runs now.
+
+## 2026-12-26 04:45 — E037 V -> D closed; E031 V -> D: hidden pieces, Facts passed; E039 rules fixed before results
+- E037 V -> D, rest: message of the sender without the experience 45.7%; message minus it +5.0 (-1.7, +11.7): the experience is not shown to help this robot. Copied actions 23%. Verdict: not shown (pictures + plan wins by 12).
+- Noise measured offline (distance to D's real goal latent; pictures + plan .416). Message with the dictionary used so far (MLP on 3x3 patches, 3,600 moments) .515; real future translated .482: most of the error is translation. Other dictionaries, imagined / real future: attention .381 / .337; average of 5 MLPs .469 / .430; MLP on all 14,400 moments .496 / .459; MLP fitted on imagined latents .521 / .506. Attention wins with the same 3,600 moments.
+- E031 V -> D (3D, opposite sides, wall): pieces hidden from D found by D's own reader: own picture 2%, message 86% (83, 88), V's picture + same kind of dictionary 86%, whole-latent linear 89%, wrong pairs 33%. Facts 87 (84, 89): passed (80). Message minus V's picture +0.0 (-2.2, +2.4). Linear finds 3 points more (0.3, 5.6) but with 3.7 false finds per picture against 0.9; so "better than linear" is not claimed by this measure. The message also loses some pieces that D sees itself (75% against 99%), so D should keep its own view and use the message for the hidden part only.
+- E039, one change: attention dictionary instead of the MLP. 300 NEW gliding tasks (seeds 374200+), V -> D first, everything else as E037. Conditions: message (attention), pictures + plan, message (old MLP); then D -> V: message (attention), pictures + plan. Reading, paired 95%: attention minus MLP above 0 -> new dictionary adopted for robots; attention minus pictures + plan entirely above -10 -> "not worse"; above 0 -> better. My expectation: better than the MLP, about a tie with pictures + plan (the real goal itself only ties).
+- E037 D -> V stopped before its first number, because its message used the noisier dictionary; E039 replaces it.
+
+## 2026-12-26 05:05 — E031 hidden pieces: passed in BOTH directions; as good as the sender's picture
+- D -> V: message finds 91% (90, 93) of the pieces hidden from V; V's own picture 2%; D's picture + same kind of dictionary 90%; whole-latent linear 89%; wrong pairs 22%. Facts 92 (90, 94). With V -> D 87 (84, 89): both >= 80 -> passed.
+- Message minus the sender's picture: +0.0 (-2.2, +2.4) and +1.3 (-0.3, +3.2) points: a tie in both directions, the first tight one ("not worse" with a margin of 3 points). As predicted, not a win: the picture holds the same information.
+- Against the linear map: -3.0 (-5.6, -0.3) and +2.3 (+0.6, +4.0): no general advantage. Linear makes more false finds (3.7 and 2.4 per picture against 0.9 and 1.5).
+- Weak point: false finds, and 22-25% of the pieces the receiver can see itself are lost in the message. The receiver should use the message only for what it cannot see.
+- Limits: present moment only, no forecast and no robot in 3D; simulated; the matched moments came from scenes without the wall.
+- D's 3D predictor training is paused at step 2,000 until the robot test E039 is read (GPU).
+
+## 2026-12-26 05:25 — E039, first number, and a follow-up fixed before the rest is in
+- Message with the attention dictionary, V -> D, 300 new tasks: 50%. (The old dictionary reached 51% on the other 300 tasks; the paired comparison on the same tasks follows.) So less distance to the goal latent may not mean more success; my 04:25 reading "B: translation noise" is then incomplete.
+- Follow-up on the same tasks, V -> D, after E039: the translated REAL future (attention) and D's own real goal. Readings: real translated about equal to own goal and above the message -> what is lost is the sender's remaining forecast error, not the translation. Real translated about equal to the message and below own goal -> it is the translation after all, in a way the latent distance does not show.
+
+## 2026-12-26 05:42 — E039 V -> D: the attention dictionary does not close the robot gap
+- 300 new gliding tasks: message (attention) 49.7% (44, 55), pictures + plan 63.0% (58, 68). Difference -13.3 (-20.7, -6.0); 46 tasks only by the message, 86 only by pictures + plan. "Not worse" is refuted in point estimate and not shown; the same result as E037 (-12.0) on independent tasks: two samples, 600 tasks.
+- So a goal latent nearer to the real one (.381 against .515) did not raise success. Old dictionary on the same tasks, D -> V and the follow-up (translated real future, own goal) still run.
+
+## 2026-12-26 06:25 — E039 V -> D closed; E040 rules fixed before results: forecasts as messages instead of goals
+- Same 300 tasks: message with the old dictionary (MLP) 47.3%, with attention 49.7%: +2.3 (-4.0, +8.7) -> the attention dictionary is NOT adopted for robots by the rule.
+- Why goals cannot carry experience to this robot: whatever goal it gets, D judges its own pushes with its own model, which does not know gliding. The place where the sender's knowledge matters is the forecast "what happens if you push like this", which is what E032 showed to be better.
+- E040: D plans as before (same search, same samples, own real goal latent), but each candidate plan's outcome is forecast by V (experienced), translated into D's latent (attention dictionary, 3,600 normal-world moments) and compared with D's own goal there. V sees D's current pictures. Everything D learns about outcomes arrives as a translated latent.
+- Tasks: the same 300 (glide2). Conditions: advised by the experienced V; D alone (own model, own goal: from the follow-up already queued); advised by the V without experience.
+- Reading, paired 95%: advised minus alone above 0 AND advised minus unknowing above 0 -> experience sent as latents helps the robot. Only the first -> a better forecaster helps, experience not shown. Otherwise not shown.
+- Price: this needs many messages (128 plans x 5 rounds per planning step), so it is a test of principle, not of bandwidth. If positive, the next step is to send only the forecasts of a few best plans.
+- Risk: translation noise in every candidate's cost may drown the gain. Reuse of tasks: they were used for goal messages, but no choice in E040 depends on their results.
+
+## 2026-12-26 07:40 — E039 D -> V: "not worse" reached in this direction; E040 first half positive (written before the unknowing sender is in)
+- E039 D -> V, 300 new gliding tasks: message (attention) 64.0% (58, 70), pictures + plan 66.0% (60, 71). Difference -2.0 (-8.7, +4.7): the whole interval is above -10 -> "not worse" by the rule of 04:45. Not better. The other direction, V -> D, stays not shown (-13.3), so the claim holds for one direction only, and does not generalise over directions.
+- E040 V -> D, same 300 tasks as E039 V -> D: D advised by experienced V's translated forecasts 69.7% (64, 75); D alone (own model, own real goal) 53.3% (48, 59). Advised minus alone +16.3 (+9.7, +23.0): first condition met. All pieces still in place at the end: 37% against 10%.
+- By the rule of 06:25 this alone only shows that a better forecaster helps. Whether it is the EXPERIENCE is decided by advised minus unknowing, running now.
+
+## 2026-12-26 08:05 — User approves the "success against bytes" experiment and asks for a mathematical basis; first exploratory check
+- docs/theory.md: with equal knowledge no message can beat the uncompressed picture; with extra knowledge no picture of the present can replace the message; only the CHANGE made by the experience needs sending; a forecast in the receiver's space is the smallest message that serves every private goal.
+- know_rate.py, E032 scenes (300 measured, 300 for code tables), forecast skill: pictures + plan .469 (V -> D) / .526 (D -> V). Translated forecast at only the 8 of 64 places that the experience changed most, step 1.5: .750 at 341 bytes / .654 at 398 bytes. Exploratory: many settings were looked at on scenes used before; bytes are ideal code lengths.
+- Against the expectation: in whole-latent distance the full message is worse than the receiver's own forecast (.543 against .418), so the latent distance is a bad judge of messages.
+- E041, rules fixed now. ONE setting: 8 places, step 1.5, translated forecast m there, receiver's own forecast elsewhere. 600 fresh gliding scenes, both directions, code tables from the old scenes, real written bytes.
+  - Main: message minus pictures + plan (uncompressed), paired by scene, 95% interval above 0 in both directions -> "a few hundred bytes of forecast add what no picture of the present can".
+  - Hard rival: the sender's forecast DRAWN as a picture, compressed to the same bytes, re-encoded by the receiver, used at the same 8 places. Message minus it above 0 in both directions -> the latent format itself is better at this size; includes 0 -> the gain belongs to sending the forecast, not to the latent; below 0 -> the drawn forecast is the method.
+  - Then robot: success against number of forecasts sent (1, 2, 4, 8, 16), with a sender that knows the goal and answers with one index as the few-bytes rival.
+
+## 2026-12-26 08:12 — E040 finished: better forecasts help the robot; the EXPERIENCE is not shown to
+- V -> D, 300 tasks: advised by experienced V 69.7%, by V without the experience 67.7%, D alone 53.3%. Advised minus alone +16.3 (+9.7, +23.0); advised minus unknowing +2.0 (-4.3, +8.0).
+- By the rule of 06:25: only the first condition holds -> a better forecaster, heard through translated latents, helps the robot; that its gliding experience helps is NOT shown.
+- Looked at afterwards, not a result by the rule: all pieces still in place at the END of the run: experienced 37%, unknowing 19%, alone 10%. Success counts any moment within 20 px, so a gliding piece that passes through the goal counts. A test that asks whether the pieces STAY would measure gliding directly; it needs its own rule and new tasks.
+- E041 (short message, fresh scenes) runs since 08:05.
+
+## 2026-12-26 08:32 — E041 main test: the short forecast message passes in BOTH directions on fresh scenes
+- 600 fresh gliding scenes (583 with moving pieces, 1,968 pieces), one fixed setting, bytes written and read back exactly for all 1,200 messages.
+- V -> D: short message .732 at 339 bytes on average (max 501); pictures + plan (uncompressed) .450; full latent .777; sender without the experience .514. Short minus pictures + plan +.283 (+.257, +.308).
+- D -> V: .647 at 399 bytes (max 538); .519; .650; .431. Short minus pictures + plan +.128 (+.102, +.154).
+- By the rule of 08:05 (above 0 in both): a few hundred bytes of forecast add what no picture of the present can. Against the full latent: -.045 (-.055, -.035) and -.002 (-.014, +.009).
+- Pieces that do not glide: V -> D +.112, but D -> V -.046 (-.072, -.018): where there is no extra knowledge, the stronger receiver is better off with its own forecast, as docs/theory.md section 1 allows.
+- Conditions to name: the receiver also has the present pictures and the plan (339-399 bytes come on top); one kind of experience; simulation; forecasting, not robot.
+- Still open and decisive for "latent" as a format: the sender's forecast drawn as a picture at the same bytes. Expectation, written before: these flat drawings compress very well (12-24: 512 B were nearly enough), so a tie or a loss is likely.
+
+## 2026-12-26 08:40 — E041 hard rival, details fixed before results
+- The experienced sender draws its forecast (decoder fitted on 14,400 pool frames), picture squeezed to <= 512 bytes (more than the message's 339 / 399), re-encoded by the receiver, clean-up network on the same 14,400 frames. The message's dictionary had only 3,600 frames, so the rival gets more bytes and more data.
+- Deciding comparison: the short message minus the better of (a) the drawn forecast used at the same 8 places, (b) the whole drawn forecast. Reading as fixed at 08:05. A drawing that is not squeezed is scored too: it shows what drawing itself loses.
+
+## 2026-12-26 08:55 — End of the autonomous period (09:00)
+- Running, rules fixed: drawn-forecast rival (V -> D, then D -> V); E039 follow-up (translated REAL future as goal: 59% so far; own real goal still runs, then it is read); 3D forecast training paused at step 2,000, goes on by itself after the follow-up.
+- Overnight check deleted. No new direction without the user's approval. Recommended: robot test in which pieces must STAY at the goal, new tasks, with the short forecast message; then a second kind of experience.
